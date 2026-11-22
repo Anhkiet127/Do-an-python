@@ -1,0 +1,26 @@
+seed: 12345            # chon mot so co dinh cua nhom
+
+duong_dan:
+  du_lieu_tho: data/raw
+  du_lieu_ngoai: data/external
+  trung_gian: data/interim
+  sach: data/processed
+  hinh: ket_qua/hinh
+  bang: ket_qua/bang
+  tom_tat: ket_qua/tom_tat.json
+  nhat_ky: ket_qua/nhat_ky.log
+
+nguon:
+  chi_tiet_don: olist_order_items_dataset.csv
+  don_hang: olist_orders_dataset.csv
+  san_pham: olist_products_dataset.csv
+  dich_danh_muc: product_category_name_translation.csv
+  khach_hang: olist_customers_dataset.csv
+
+tham_so:
+  so_nhom_hang_hang_dau: 5
+  so_bang_hang_dau: 3
+  trang_thai_loai: [canceled, unavailable]   # can doi chieu voi du lieu that
+  nam_goc: 2017
+  nam_so_sanh: 2018
+  dpi_hinh: 150
