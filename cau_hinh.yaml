@@ -1,26 +1,113 @@
-seed: 12345            # chon mot so co dinh cua nhom
+nhom: "20"
+thanh_vien:
+  - "25280010"
+  - "25280051"
+  - "25280085"
+cau_hoi: >-
+  Trong năm nhóm hàng có doanh thu cao nhất, ba bang nào đóng góp nhiều nhất cho mỗi nhóm
+  và chiếm bao nhiêu phần trăm doanh thu của nhóm đó, và doanh thu của từng nhóm tăng
+  bao nhiêu phần trăm giữa cùng kỳ năm 2017 và 2018?
+seed: 2026
 
 duong_dan:
-  du_lieu_tho: data/raw
-  du_lieu_ngoai: data/external
-  trung_gian: data/interim
-  sach: data/processed
+  raw: data/raw
+  external: data/external
+  interim: data/interim
+  processed: data/processed
   hinh: ket_qua/hinh
   bang: ket_qua/bang
   tom_tat: ket_qua/tom_tat.json
   nhat_ky: ket_qua/nhat_ky.log
 
-nguon:
-  chi_tiet_don: olist_order_items_dataset.csv
-  don_hang: olist_orders_dataset.csv
-  san_pham: olist_products_dataset.csv
-  dich_danh_muc: product_category_name_translation.csv
-  khach_hang: olist_customers_dataset.csv
+tep_trung_gian:
+  hop_nhat: bang_hop_nhat.csv
+  sach: bang_sach.csv
 
-tham_so:
-  so_nhom_hang_hang_dau: 5
-  so_bang_hang_dau: 3
-  trang_thai_loai: [canceled, unavailable]   # can doi chieu voi du lieu that
-  nam_goc: 2017
+ten_tep_ra:
+  bang_top_nhom_hang: b1_top_nhom_hang.csv
+  bang_top_bang_theo_nhom: b2_top_bang_theo_nhom.csv
+  bang_tang_truong: b3_tang_truong.csv
+  hinh_doanh_thu_nhom: h1_doanh_thu_nhom_hang.png
+  hinh_ty_trong_bang: h2_ty_trong_bang.png
+  hinh_tang_truong: h3_tang_truong.png
+
+nguon_du_lieu:
+  - ten: don_hang
+    loai: csv
+    duong_dan: data/raw/olist_orders_dataset.csv
+    cot_bat_buoc: [order_id, customer_id, order_status, order_purchase_timestamp]
+    cot_ngay:
+      - order_purchase_timestamp
+      - order_approved_at
+      - order_delivered_carrier_date
+      - order_delivered_customer_date
+      - order_estimated_delivery_date
+  - ten: chi_tiet_don
+    loai: csv
+    duong_dan: data/raw/olist_order_items_dataset.csv
+    cot_bat_buoc: [order_id, order_item_id, product_id, price]
+    cot_ngay: [shipping_limit_date]
+  - ten: khach_hang
+    loai: csv
+    duong_dan: data/raw/olist_customers_dataset.csv
+    cot_bat_buoc: [customer_id, customer_state]
+    cot_ngay: []
+  - ten: san_pham
+    loai: csv
+    duong_dan: data/raw/olist_products_dataset.csv
+    cot_bat_buoc: [product_id, product_category_name]
+    cot_ngay: []
+  - ten: bang_dich
+    loai: csv
+    duong_dan: data/raw/product_category_name_translation.csv
+    cot_bat_buoc: [product_category_name, product_category_name_english]
+    cot_ngay: []
+
+hop_nhat:
+  bang_goc: chi_tiet_don
+  kieu_noi: left
+  buoc_noi:
+    - bang: don_hang
+      khoa: order_id
+    - bang: khach_hang
+      khoa: customer_id
+    - bang: san_pham
+      khoa: product_id
+    - bang: bang_dich
+      khoa: product_category_name
+
+lam_sach:
+  khoa_trung: [order_id, order_item_id]
+  cot_nhom_hang: product_category_name
+  cot_nhom_hang_dich: product_category_name_english
+  nhan_nhom_hang_thieu: unknown
+  dung_ten_goc_khi_thieu_ban_dich: true
+  chuan_hoa_danh_muc:
+    home_confort: home_comfort
+    costruction_tools_tools: construction_tools_tools
+    costruction_tools_garden: construction_tools_garden
+    fashio_female_clothing: fashion_female_clothing
+
+phan_tich:
+  cot_doanh_thu: price
+  cot_bang: customer_state
+  cot_nhom_hang: product_category_name_english
+  cot_ngay_dat: order_purchase_timestamp
+  cot_trang_thai: order_status
+  trang_thai_loai: [canceled, unavailable]
+  so_nhom_hang_dau: 5
+  so_bang_dau: 3
+  nam_co_so: 2017
   nam_so_sanh: 2018
-  dpi_hinh: 150
+  thang_bat_dau: 1
+  thang_ket_thuc: 8
+
+bieu_do:
+  dpi: 150
+  dinh_dang: png
+  don_vi_tien: BRL
+  kich_thuoc: [10, 6]
+
+nhat_ky:
+  muc: INFO
+  dinh_dang: "%(asctime)s | %(levelname)s | %(message)s"
