@@ -1,6 +1,16 @@
-import pytest 
+from pathlib import Path
+
+import pandas as pd
+import pytest
 
 from olist_doanh_thu.phan_tich import PhanTichDoanhThu
+
+TEP_MAU = Path(__file__).parent / "du_lieu_mau" / "mau_phan_tich.csv"
+
+
+@pytest.fixture
+def bang_mau() -> pd.DataFrame:
+    return pd.read_csv(TEP_MAU, parse_dates=["order_purchase_timestamp"])
 
 def test_tinh_phan_tram_tang_binh_thuong():
     ket_qua = PhanTichDoanhThu.tinh_phan_tram_tang(150, 300)
@@ -23,3 +33,49 @@ def test_tinh_phan_tram_tang_gia_tri_cu_bang_khong():
 
 def test_tinh_phan_tram_tang_ca_hai_bang_khong():
     assert PhanTichDoanhThu.tinh_phan_tram_tang(0, 0) is None
+
+def test_loc_don_hop_le_bo_don_huy(bang_mau):
+    ket_qua = PhanTichDoanhThu.loc_don_hop_le(
+        bang_mau, "order_status", ["canceled", "unavailable"]
+    )
+    assert len(ket_qua) == 5
+    assert "canceled" not in ket_qua["order_status"].values
+
+
+def test_loc_don_hop_le_khong_sua_bang_dau_vao(bang_mau):
+    PhanTichDoanhThu.loc_don_hop_le(
+        bang_mau, "order_status", ["canceled", "unavailable"]
+    )
+    assert len(bang_mau) == 6
+
+
+def test_loc_don_hop_le_danh_sach_loai_rong(bang_mau):
+    ket_qua = PhanTichDoanhThu.loc_don_hop_le(bang_mau, "order_status", [])
+    assert len(ket_qua) == 6
+
+
+def test_loc_theo_ky_bo_thang_ngoai_ky(bang_mau):
+    ket_qua = PhanTichDoanhThu.loc_theo_ky(
+        bang_mau, "order_purchase_timestamp", [2017, 2018], 1, 8
+    )
+    assert len(ket_qua) == 5
+    assert 11 not in ket_qua["order_purchase_timestamp"].dt.month.values
+
+
+def test_loc_theo_ky_chi_mot_nam(bang_mau):
+    ket_qua = PhanTichDoanhThu.loc_theo_ky(
+        bang_mau, "order_purchase_timestamp", [2017], 1, 8
+    )
+    assert len(ket_qua) == 2
+    assert ket_qua["price"].sum() == 150
+
+
+def test_loc_theo_ky_sau_khi_loc_don_hop_le(bang_mau):
+    bang_hop_le = PhanTichDoanhThu.loc_don_hop_le(
+        bang_mau, "order_status", ["canceled", "unavailable"]
+    )
+    ket_qua = PhanTichDoanhThu.loc_theo_ky(
+        bang_hop_le, "order_purchase_timestamp", [2017, 2018], 1, 8
+    )
+    assert len(ket_qua) == 4
+    assert ket_qua["price"].sum() == 450
