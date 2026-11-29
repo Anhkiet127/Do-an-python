@@ -1,0 +1,7 @@
+order_status,order_purchase_timestamp,product_category_name_english,customer_state,price
+delivered,2017-03-10,toys,SP,100
+delivered,2017-05-10,toys,RJ,50
+delivered,2018-03-10,toys,SP,150
+delivered,2018-05-10,toys,RJ,150
+canceled,2018-04-10,toys,MG,999
+delivered,2018-11-10,toys,MG,999
