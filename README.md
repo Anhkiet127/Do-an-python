@@ -108,11 +108,11 @@ Thư mục `data/` và `ket_qua/` không nằm trên GitHub, mỗi người tạ
 | Lớp | Tệp | Trách nhiệm |
 |---|---|---|
 | `LoiDuAn`, `ThieuCotError`, `DuLieuRongError`, `CauHinhError` | `lop_co_so.py` | Các ngoại lệ riêng của chương trình, cùng kế thừa `Exception`. |
-| `NguonDuLieu` | `lop_co_so.py` | Lớp trừu tượng quy định giao diện `doc()` chung cho mọi loại nguồn dữ liệu. |
+| `NguonDuLieu` | `lop_co_so.py` | Lớp trừu tượng: doc() kiểm tra bảng rỗng và cột bắt buộc, lớp con cài doc_tep() để đọc dữ liệu. |
 | `CauHinh` | `cau_hinh.py` | Đọc và kiểm tra `cau_hinh.yaml`, cung cấp giá trị cho các lớp khác. |
-| `NguonGiaoDich` | `nap.py` | Đọc bảng giao dịch, nơi khoá được phép lặp. |
-| `NguonTraCuu` | `nap.py` | Đọc bảng tra cứu, nơi khoá bắt buộc duy nhất. |
-| `HopNhatDonHang` | `nap.py` | Ghép các nguồn thành một bảng rộng bằng left merge theo khoá. |
+| `NguonGiaoDich` | `nap.py` | Đọc bảng giao dịch, nơi một khoá có thể xuất hiện ở nhiều dòng. |
+| `NguonTraCuu` | `nap.py` | Đọc bảng tra cứu và báo lỗi khi cột khoá bị lặp. |
+| `HopNhatDonHang` | `nap.py` | Ghép các nguồn thành một bảng rộng bằng left merge, kiểm tra số dòng sau khi ghép và lưu bảng trung gian. |
 | `LamSachDonHang` | `lam_sach.py` | Xử lý giá trị thiếu, dòng trùng, kiểu sai và danh mục chưa chuẩn. |
 | `PhanTichDoanhThu` | `phan_tich.py` | Tính doanh thu theo nhóm hàng và bang, tỷ trọng và tăng trưởng. |
 | `VeBieuDo` | `bieu_do.py` | Dựng và lưu các biểu đồ kết quả. |
