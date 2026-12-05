@@ -77,7 +77,16 @@ hop_nhat:
       khoa: product_category_name
 
 lam_sach:
+  cot_bat_buoc:
+  - order_id
+  - order_item_id
+  - order_purchase_timestamp
+  - price
+  - product_category_name
+  - product_category_name_english
   khoa_trung: [order_id, order_item_id]
+  cot_so: [price]
+  dinh_dang_ngay: ISO8601 
   cot_nhom_hang: product_category_name
   cot_nhom_hang_dich: product_category_name_english
   nhan_nhom_hang_thieu: unknown
