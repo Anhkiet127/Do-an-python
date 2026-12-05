@@ -3,6 +3,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from olist_doanh_thu.lop_co_so import ThieuCotError
 from olist_doanh_thu.phan_tich import PhanTichDoanhThu
 
 TEP_MAU = Path(__file__).parent / "du_lieu_mau" / "mau_phan_tich.csv"
@@ -12,27 +13,34 @@ TEP_MAU = Path(__file__).parent / "du_lieu_mau" / "mau_phan_tich.csv"
 def bang_mau() -> pd.DataFrame:
     return pd.read_csv(TEP_MAU, parse_dates=["order_purchase_timestamp"])
 
+
 def test_tinh_phan_tram_tang_binh_thuong():
     ket_qua = PhanTichDoanhThu.tinh_phan_tram_tang(150, 300)
     assert ket_qua == pytest.approx(100.0)
+
 
 def test_tinh_phan_tram_tang_so_le():
     ket_qua = PhanTichDoanhThu.tinh_phan_tram_tang(3, 4)
     assert ket_qua == pytest.approx(33.3333, abs=0.001)
 
+
 def test_tinh_phan_tram_tang_khi_giam():
     ket_qua = PhanTichDoanhThu.tinh_phan_tram_tang(200, 100)
     assert ket_qua == pytest.approx(-50.0)
+
 
 def test_tinh_phan_tram_tang_khong_doi():
     ket_qua = PhanTichDoanhThu.tinh_phan_tram_tang(100, 100)
     assert ket_qua == pytest.approx(0.0)
 
+
 def test_tinh_phan_tram_tang_gia_tri_cu_bang_khong():
     assert PhanTichDoanhThu.tinh_phan_tram_tang(0, 50) is None
 
+
 def test_tinh_phan_tram_tang_ca_hai_bang_khong():
     assert PhanTichDoanhThu.tinh_phan_tram_tang(0, 0) is None
+
 
 def test_loc_don_hop_le_bo_don_huy(bang_mau):
     ket_qua = PhanTichDoanhThu.loc_don_hop_le(
@@ -43,10 +51,11 @@ def test_loc_don_hop_le_bo_don_huy(bang_mau):
 
 
 def test_loc_don_hop_le_khong_sua_bang_dau_vao(bang_mau):
+    ban_dau = bang_mau.copy()
     PhanTichDoanhThu.loc_don_hop_le(
         bang_mau, "order_status", ["canceled", "unavailable"]
     )
-    assert len(bang_mau) == 6
+    pd.testing.assert_frame_equal(bang_mau, ban_dau)
 
 
 def test_loc_don_hop_le_danh_sach_loai_rong(bang_mau):
@@ -79,3 +88,17 @@ def test_loc_theo_ky_sau_khi_loc_don_hop_le(bang_mau):
     )
     assert len(ket_qua) == 4
     assert ket_qua["price"].sum() == 450
+
+def test_loc_theo_ky_khong_sua_bang_dau_vao(bang_mau):
+    ban_dau = bang_mau.copy()
+    PhanTichDoanhThu.loc_theo_ky(bang_mau, "order_purchase_timestamp", [2017], 1, 8)
+    pd.testing.assert_frame_equal(bang_mau, ban_dau)
+
+def test_loc_don_hop_le_thieu_cot(bang_mau):
+    with pytest.raises(ThieuCotError):
+        PhanTichDoanhThu.loc_don_hop_le(bang_mau, "cot_khong_co", ["canceled"])
+
+
+def test_loc_theo_ky_thieu_cot(bang_mau):
+    with pytest.raises(ThieuCotError):
+        PhanTichDoanhThu.loc_theo_ky(bang_mau, "cot_khong_co", [2017], 1, 8)
