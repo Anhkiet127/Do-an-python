@@ -58,3 +58,33 @@ class PhanTichDoanhThu:
         PhanTichDoanhThu.kiem_tra_cot(bang, [cot_trang_thai])
         la_don_bi_loai = bang[cot_trang_thai].isin(trang_thai_loai)
         return bang[~la_don_bi_loai].copy()
+
+    @staticmethod
+    def loc_theo_ky(
+        bang: pd.DataFrame,
+        cot_ngay: str,
+        cac_nam: list[int],
+        thang_bat_dau: int,
+        thang_ket_thuc: int,
+    ) -> pd.DataFrame:
+        """Giu cac dong co ngay thuoc cac nam da chon, trong khoang thang da chon.
+
+        Tham so:
+            bang: bang du lieu co cot ngay da o kieu datetime.
+            cot_ngay: ten cot ngay dung de loc.
+            cac_nam: cac nam can giu, vi du [2017, 2018].
+            thang_bat_dau: thang dau cua ky, tinh ca thang nay.
+            thang_ket_thuc: thang cuoi cua ky, tinh ca thang nay.
+
+        Tra ve:
+            Bang moi chi con cac dong thuoc ky. Bang dau vao khong bi sua.
+
+        Ngoai le:
+            ThieuCotError: khi bang khong co cot cot_ngay.
+        """
+        PhanTichDoanhThu.kiem_tra_cot(bang, [cot_ngay])
+        nam = bang[cot_ngay].dt.year
+        thang = bang[cot_ngay].dt.month
+        trong_ky = nam.isin(cac_nam) & thang.between(thang_bat_dau, thang_ket_thuc)
+        return bang[trong_ky].copy()
+    
