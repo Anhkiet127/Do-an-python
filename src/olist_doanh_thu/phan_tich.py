@@ -1,3 +1,10 @@
+"""Tinh doanh thu theo nhom hang va bang, ty trong va tang truong."""
+
+import pandas as pd
+
+from .lop_co_so import ThieuCotError
+
+
 class PhanTichDoanhThu:
     """Tinh doanh thu theo nhom hang va bang, ty trong, tang truong."""
 
@@ -15,3 +22,39 @@ class PhanTichDoanhThu:
         if gia_tri_cu == 0:
             return None
         return (gia_tri_moi - gia_tri_cu) / gia_tri_cu * 100
+
+    @staticmethod
+    def kiem_tra_cot(bang: pd.DataFrame, cac_cot: list[str]) -> None:
+        """Kiem tra bang co du cac cot can dung.
+
+        Tham so:
+            bang: bang du lieu can kiem tra.
+            cac_cot: ten cac cot bat buoc phai co.
+
+        Ngoai le:
+            ThieuCotError: khi bang thieu it nhat mot cot trong cac_cot.
+        """
+        cot_thieu = [cot for cot in cac_cot if cot not in bang.columns]
+        if cot_thieu:
+            raise ThieuCotError(f"Bang du lieu thieu cac cot: {cot_thieu}.")
+
+    @staticmethod
+    def loc_don_hop_le(
+        bang: pd.DataFrame, cot_trang_thai: str, trang_thai_loai: list[str]
+    ) -> pd.DataFrame:
+        """Bo cac don co trang thai nam trong danh sach bi loai.
+
+        Tham so:
+            bang: bang du lieu da lam sach.
+            cot_trang_thai: ten cot chua trang thai don hang.
+            trang_thai_loai: cac trang thai bi bo, vi du ["canceled", "unavailable"].
+
+        Tra ve:
+            Bang moi chi con cac don hop le. Bang dau vao khong bi sua.
+
+        Ngoai le:
+            ThieuCotError: khi bang khong co cot cot_trang_thai.
+        """
+        PhanTichDoanhThu.kiem_tra_cot(bang, [cot_trang_thai])
+        la_don_bi_loai = bang[cot_trang_thai].isin(trang_thai_loai)
+        return bang[~la_don_bi_loai].copy()
