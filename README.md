@@ -35,7 +35,7 @@ Dữ liệu thô không nằm trong kho GitHub. Tải các tệp CSV về và đ
 
 ## Cach chay
 
-Yêu cầu Python từ 3.10 trở lên. Lệnh dưới đây dành cho PowerShell trên Windows.
+Yêu cầu Python từ 3.11 trở lên. Lệnh dưới đây dành cho PowerShell trên Windows.
 
 ```
 git clone https://github.com/Anhkiet127/Do-an-python.git
@@ -133,4 +133,4 @@ Các con số trả lời câu hỏi phân tích nằm trong `ket_qua/tom_tat.js
 
 ## Moi truong
 
-Python 3.13.5 trên Windows. Yêu cầu tối thiểu Python 3.10. Phiên bản thư viện được ghim trong `requirements.txt`.
+Python 3.12.10 trên Windows. Yêu cầu tối thiểu Python 3.11. Phiên bản thư viện được ghim trong `requirements.txt`.
