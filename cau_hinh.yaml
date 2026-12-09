@@ -92,10 +92,10 @@ lam_sach:
   nhan_nhom_hang_thieu: unknown
   dung_ten_goc_khi_thieu_ban_dich: true
   chuan_hoa_danh_muc:
-    home_confort: home_comfort
-    costruction_tools_tools: construction_tools_tools
-    costruction_tools_garden: construction_tools_garden
-    fashio_female_clothing: fashion_female_clothing
+  home_confort: home_comfort
+  costruction_tools_tools: construction_tools_tools
+  costruction_tools_garden: construction_tools_garden
+  fashio_female_clothing: fashion_female_clothing
 
 phan_tich:
   cot_doanh_thu: price
