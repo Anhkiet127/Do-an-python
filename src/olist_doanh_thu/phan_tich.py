@@ -146,3 +146,29 @@ class PhanTichDoanhThu:
         self.kiem_tra_cot(bang, [cot_nhom])
         bang_nhom_that = bang[bang[cot_nhom] != nhan_thieu]
         return self.tong_hop(bang_nhom_that, [cot_nhom]).head(so_nhom)
+    def top_bang_theo_nhom(
+        self, bang: pd.DataFrame, cac_nhom: list[str], so_bang: int
+    ) -> pd.DataFrame:
+        """Lay cac bang dong gop nhieu nhat trong tung nhom hang, kem ty trong.
+
+        Tham so:
+            bang: bang du lieu da loc theo don hop le va theo ky.
+            cac_nhom: ten cac nhom hang can xet.
+            so_bang: so bang dung dau can lay cho moi nhom.
+
+        Tra ve:
+            Bang gom cot nhom, cot bang, tong_doanh_thu va ty_trong_phan_tram,
+            la phan tram doanh thu cua bang tren doanh thu ca nhom.
+
+        Ngoai le:
+            DuLieuRongError: khi khong co dong nao thuoc cac nhom da chon.
+            ThieuCotError: khi bang thieu cot nhom hang, cot bang hoac cot doanh thu.
+        """
+        cot_nhom = self.cai_dat["cot_nhom_hang"]
+        cot_bang = self.cai_dat["cot_bang"]
+        self.kiem_tra_cot(bang, [cot_nhom])
+        bang_cac_nhom = bang[bang[cot_nhom].isin(cac_nhom)]
+        theo_bang = self.tong_hop(bang_cac_nhom, [cot_nhom, cot_bang])
+        tong_nhom = theo_bang.groupby(cot_nhom)["tong_doanh_thu"].transform("sum")
+        theo_bang["ty_trong_phan_tram"] = theo_bang["tong_doanh_thu"] / tong_nhom * 100
+        return theo_bang.groupby(cot_nhom).head(so_bang).reset_index(drop=True)

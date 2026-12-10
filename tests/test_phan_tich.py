@@ -173,3 +173,22 @@ def test_xep_hang_nhom_hang_thieu_cot(phan_tich, bang_ky_xep_hang):
     bang_thieu = bang_ky_xep_hang.drop(columns=[COT_NHOM])
     with pytest.raises(ThieuCotError):
         phan_tich.xep_hang_nhom_hang(bang_thieu, 3)
+def test_top_bang_theo_nhom_ty_trong(phan_tich, bang_ky_xep_hang):
+    ket_qua = phan_tich.top_bang_theo_nhom(bang_ky_xep_hang, ["toys", "books"], 2)
+    toys = ket_qua[ket_qua[COT_NHOM] == "toys"]
+    assert list(toys[COT_BANG]) == ["SP", "RJ"]
+    assert list(toys["ty_trong_phan_tram"]) == pytest.approx(
+        [55.5556, 44.4444], abs=0.001
+    )
+
+
+def test_top_bang_theo_nhom_mau_so_la_ca_nhom(phan_tich, bang_ky_xep_hang):
+    ket_qua = phan_tich.top_bang_theo_nhom(bang_ky_xep_hang, ["books"], 1)
+    assert list(ket_qua[COT_BANG]) == ["MG"]
+    assert ket_qua["ty_trong_phan_tram"].iloc[0] == pytest.approx(73.3333, abs=0.001)
+
+
+def test_top_bang_theo_nhom_thieu_cot(phan_tich, bang_ky_xep_hang):
+    bang_thieu = bang_ky_xep_hang.drop(columns=[COT_BANG])
+    with pytest.raises(ThieuCotError):
+        phan_tich.top_bang_theo_nhom(bang_thieu, ["toys"], 2)
