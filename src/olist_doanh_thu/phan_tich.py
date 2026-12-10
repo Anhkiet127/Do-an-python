@@ -2,11 +2,20 @@
 
 import pandas as pd
 
-from .lop_co_so import ThieuCotError
+from .cau_hinh import CauHinh
+from .lop_co_so import DuLieuRongError, ThieuCotError
 
 
 class PhanTichDoanhThu:
-    """Tinh doanh thu theo nhom hang va bang, ty trong, tang truong."""
+    """Tinh doanh thu theo nhom hang va bang, ty trong, tang truong.
+
+    Tham so:
+        cau_hinh: doi tuong CauHinh, cung cap muc phan_tich cua cau_hinh.yaml.
+    """
+
+    def __init__(self, cau_hinh: CauHinh) -> None:
+        self.cau_hinh = cau_hinh
+        self.cai_dat = cau_hinh.muc("phan_tich")
 
     @staticmethod
     def tinh_phan_tram_tang(gia_tri_cu: float, gia_tri_moi: float) -> float | None:
@@ -87,4 +96,30 @@ class PhanTichDoanhThu:
         thang = bang[cot_ngay].dt.month
         trong_ky = nam.isin(cac_nam) & thang.between(thang_bat_dau, thang_ket_thuc)
         return bang[trong_ky].copy()
-    
+    def tong_hop(self, bang: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        """Tong hop doanh thu theo cac cot duoc chi dinh.
+
+        Tham so:
+            bang: bang du lieu da lam sach.
+            theo: danh sach ten cot dung de nhom.
+
+        Tra ve:
+            Bang moi, moi dong la mot nhom, gom cac cot tong_doanh_thu, so_dong,
+            gia_trung_binh. Xep theo tong doanh thu giam dan, bang nhau thi theo ten nhom.
+
+        Ngoai le:
+            DuLieuRongError: khi bang khong co dong nao.
+            ThieuCotError: khi mot cot trong `theo` hoac cot doanh thu khong co trong bang.
+        """
+        cot_doanh_thu = self.cai_dat["cot_doanh_thu"]
+        if bang.empty:
+            raise DuLieuRongError("Bang du lieu rong, khong the tong hop.")
+        self.kiem_tra_cot(bang, theo + [cot_doanh_thu])
+        ket_qua = bang.groupby(theo, as_index=False).agg(
+            tong_doanh_thu=(cot_doanh_thu, "sum"),
+            so_dong=(cot_doanh_thu, "size"),
+            gia_trung_binh=(cot_doanh_thu, "mean"),
+        )
+        thu_tu_sap_xep = ["tong_doanh_thu"] + theo
+        chieu_tang = [False] + [True] * len(theo)
+        return ket_qua.sort_values(thu_tu_sap_xep, ascending=chieu_tang).reset_index(drop=True)

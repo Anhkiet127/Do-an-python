@@ -3,7 +3,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from olist_doanh_thu.lop_co_so import ThieuCotError
+from olist_doanh_thu.cau_hinh import CauHinh
+from olist_doanh_thu.lop_co_so import DuLieuRongError, ThieuCotError
 from olist_doanh_thu.phan_tich import PhanTichDoanhThu
 
 TEP_MAU = Path(__file__).parent / "du_lieu_mau" / "mau_phan_tich.csv"
@@ -89,10 +90,12 @@ def test_loc_theo_ky_sau_khi_loc_don_hop_le(bang_mau):
     assert len(ket_qua) == 4
     assert ket_qua["price"].sum() == 450
 
+
 def test_loc_theo_ky_khong_sua_bang_dau_vao(bang_mau):
     ban_dau = bang_mau.copy()
     PhanTichDoanhThu.loc_theo_ky(bang_mau, "order_purchase_timestamp", [2017], 1, 8)
     pd.testing.assert_frame_equal(bang_mau, ban_dau)
+
 
 def test_loc_don_hop_le_thieu_cot(bang_mau):
     with pytest.raises(ThieuCotError):
@@ -102,3 +105,39 @@ def test_loc_don_hop_le_thieu_cot(bang_mau):
 def test_loc_theo_ky_thieu_cot(bang_mau):
     with pytest.raises(ThieuCotError):
         PhanTichDoanhThu.loc_theo_ky(bang_mau, "cot_khong_co", [2017], 1, 8)
+
+
+@pytest.fixture
+def cau_hinh() -> CauHinh:
+    return CauHinh.tu_tep()
+
+
+@pytest.fixture
+def phan_tich(cau_hinh) -> PhanTichDoanhThu:
+    return PhanTichDoanhThu(cau_hinh)
+
+
+def test_khoi_tao_doc_muc_phan_tich(phan_tich, cau_hinh):
+    assert phan_tich.cai_dat == cau_hinh.muc("phan_tich")
+
+def test_tong_hop_theo_bang(phan_tich, bang_mau):
+    bang_hop_le = PhanTichDoanhThu.loc_don_hop_le(
+        bang_mau, "order_status", ["canceled", "unavailable"]
+    )
+    bang_ky = PhanTichDoanhThu.loc_theo_ky(
+        bang_hop_le, "order_purchase_timestamp", [2017, 2018], 1, 8
+    )
+    ket_qua = phan_tich.tong_hop(bang_ky, ["customer_state"])
+    assert list(ket_qua["customer_state"]) == ["SP", "RJ"]
+    assert list(ket_qua["tong_doanh_thu"]) == [250, 200]
+    assert list(ket_qua["so_dong"]) == [2, 2]
+
+
+def test_tong_hop_thieu_cot_nhom(phan_tich, bang_mau):
+    with pytest.raises(ThieuCotError):
+        phan_tich.tong_hop(bang_mau, ["cot_khong_co"])
+
+
+def test_tong_hop_bang_rong(phan_tich, bang_mau):
+    with pytest.raises(DuLieuRongError):
+        phan_tich.tong_hop(bang_mau.iloc[0:0], ["customer_state"])
