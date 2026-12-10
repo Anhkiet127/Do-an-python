@@ -8,6 +8,9 @@ from olist_doanh_thu.lop_co_so import DuLieuRongError, ThieuCotError
 from olist_doanh_thu.phan_tich import PhanTichDoanhThu
 
 TEP_MAU = Path(__file__).parent / "du_lieu_mau" / "mau_phan_tich.csv"
+TEP_XEP_HANG = Path(__file__).parent / "du_lieu_mau" / "mau_xep_hang.csv"
+COT_NHOM = "product_category_name_english"
+COT_BANG = "customer_state"
 
 
 @pytest.fixture
@@ -120,6 +123,7 @@ def phan_tich(cau_hinh) -> PhanTichDoanhThu:
 def test_khoi_tao_doc_muc_phan_tich(phan_tich, cau_hinh):
     assert phan_tich.cai_dat == cau_hinh.muc("phan_tich")
 
+
 def test_tong_hop_theo_bang(phan_tich, bang_mau):
     bang_hop_le = PhanTichDoanhThu.loc_don_hop_le(
         bang_mau, "order_status", ["canceled", "unavailable"]
@@ -141,3 +145,50 @@ def test_tong_hop_thieu_cot_nhom(phan_tich, bang_mau):
 def test_tong_hop_bang_rong(phan_tich, bang_mau):
     with pytest.raises(DuLieuRongError):
         phan_tich.tong_hop(bang_mau.iloc[0:0], ["customer_state"])
+
+
+@pytest.fixture
+def bang_ky_xep_hang() -> pd.DataFrame:
+    bang = pd.read_csv(TEP_XEP_HANG, parse_dates=["order_purchase_timestamp"])
+    bang = PhanTichDoanhThu.loc_don_hop_le(
+        bang, "order_status", ["canceled", "unavailable"]
+    )
+    return PhanTichDoanhThu.loc_theo_ky(
+        bang, "order_purchase_timestamp", [2017, 2018], 1, 8
+    )
+
+
+def test_xep_hang_nhom_hang_top_ba(phan_tich, bang_ky_xep_hang):
+    ket_qua = phan_tich.xep_hang_nhom_hang(bang_ky_xep_hang, 3)
+    assert list(ket_qua[COT_NHOM]) == ["books", "toys", "sports"]
+    assert list(ket_qua["tong_doanh_thu"]) == [750, 450, 300]
+
+
+def test_xep_hang_nhom_hang_loai_unknown_va_bang_diem(phan_tich, bang_ky_xep_hang):
+    ket_qua = phan_tich.xep_hang_nhom_hang(bang_ky_xep_hang, 5)
+    assert list(ket_qua[COT_NHOM]) == ["books", "toys", "sports", "garden", "pets"]
+
+
+def test_xep_hang_nhom_hang_thieu_cot(phan_tich, bang_ky_xep_hang):
+    bang_thieu = bang_ky_xep_hang.drop(columns=[COT_NHOM])
+    with pytest.raises(ThieuCotError):
+        phan_tich.xep_hang_nhom_hang(bang_thieu, 3)
+def test_top_bang_theo_nhom_ty_trong(phan_tich, bang_ky_xep_hang):
+    ket_qua = phan_tich.top_bang_theo_nhom(bang_ky_xep_hang, ["toys", "books"], 2)
+    toys = ket_qua[ket_qua[COT_NHOM] == "toys"]
+    assert list(toys[COT_BANG]) == ["SP", "RJ"]
+    assert list(toys["ty_trong_phan_tram"]) == pytest.approx(
+        [55.5556, 44.4444], abs=0.001
+    )
+
+
+def test_top_bang_theo_nhom_mau_so_la_ca_nhom(phan_tich, bang_ky_xep_hang):
+    ket_qua = phan_tich.top_bang_theo_nhom(bang_ky_xep_hang, ["books"], 1)
+    assert list(ket_qua[COT_BANG]) == ["MG"]
+    assert ket_qua["ty_trong_phan_tram"].iloc[0] == pytest.approx(73.3333, abs=0.001)
+
+
+def test_top_bang_theo_nhom_thieu_cot(phan_tich, bang_ky_xep_hang):
+    bang_thieu = bang_ky_xep_hang.drop(columns=[COT_BANG])
+    with pytest.raises(ThieuCotError):
+        phan_tich.top_bang_theo_nhom(bang_thieu, ["toys"], 2)
