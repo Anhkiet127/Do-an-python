@@ -3,6 +3,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from olist_doanh_thu.cau_hinh import CauHinh
 from olist_doanh_thu.lop_co_so import ThieuCotError
 from olist_doanh_thu.phan_tich import PhanTichDoanhThu
 
@@ -89,10 +90,12 @@ def test_loc_theo_ky_sau_khi_loc_don_hop_le(bang_mau):
     assert len(ket_qua) == 4
     assert ket_qua["price"].sum() == 450
 
+
 def test_loc_theo_ky_khong_sua_bang_dau_vao(bang_mau):
     ban_dau = bang_mau.copy()
     PhanTichDoanhThu.loc_theo_ky(bang_mau, "order_purchase_timestamp", [2017], 1, 8)
     pd.testing.assert_frame_equal(bang_mau, ban_dau)
+
 
 def test_loc_don_hop_le_thieu_cot(bang_mau):
     with pytest.raises(ThieuCotError):
@@ -102,3 +105,17 @@ def test_loc_don_hop_le_thieu_cot(bang_mau):
 def test_loc_theo_ky_thieu_cot(bang_mau):
     with pytest.raises(ThieuCotError):
         PhanTichDoanhThu.loc_theo_ky(bang_mau, "cot_khong_co", [2017], 1, 8)
+
+
+@pytest.fixture
+def cau_hinh() -> CauHinh:
+    return CauHinh.tu_tep()
+
+
+@pytest.fixture
+def phan_tich(cau_hinh) -> PhanTichDoanhThu:
+    return PhanTichDoanhThu(cau_hinh)
+
+
+def test_khoi_tao_doc_muc_phan_tich(phan_tich, cau_hinh):
+    assert phan_tich.cai_dat == cau_hinh.muc("phan_tich")

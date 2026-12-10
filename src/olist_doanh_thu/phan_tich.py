@@ -2,11 +2,20 @@
 
 import pandas as pd
 
-from .lop_co_so import ThieuCotError
+from .cau_hinh import CauHinh
+from .lop_co_so import DuLieuRongError, ThieuCotError
 
 
 class PhanTichDoanhThu:
-    """Tinh doanh thu theo nhom hang va bang, ty trong, tang truong."""
+    """Tinh doanh thu theo nhom hang va bang, ty trong, tang truong.
+
+    Tham so:
+        cau_hinh: doi tuong CauHinh, cung cap muc phan_tich cua cau_hinh.yaml.
+    """
+
+    def __init__(self, cau_hinh: CauHinh) -> None:
+        self.cau_hinh = cau_hinh
+        self.cai_dat = cau_hinh.muc("phan_tich")
 
     @staticmethod
     def tinh_phan_tram_tang(gia_tri_cu: float, gia_tri_moi: float) -> float | None:
@@ -87,4 +96,3 @@ class PhanTichDoanhThu:
         thang = bang[cot_ngay].dt.month
         trong_ky = nam.isin(cac_nam) & thang.between(thang_bat_dau, thang_ket_thuc)
         return bang[trong_ky].copy()
-    
