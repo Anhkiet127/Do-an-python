@@ -96,6 +96,7 @@ class PhanTichDoanhThu:
         thang = bang[cot_ngay].dt.month
         trong_ky = nam.isin(cac_nam) & thang.between(thang_bat_dau, thang_ket_thuc)
         return bang[trong_ky].copy()
+
     def tong_hop(self, bang: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
         """Tong hop doanh thu theo cac cot duoc chi dinh.
 
@@ -122,4 +123,26 @@ class PhanTichDoanhThu:
         )
         thu_tu_sap_xep = ["tong_doanh_thu"] + theo
         chieu_tang = [False] + [True] * len(theo)
-        return ket_qua.sort_values(thu_tu_sap_xep, ascending=chieu_tang).reset_index(drop=True)
+        return ket_qua.sort_values(thu_tu_sap_xep, ascending=chieu_tang).reset_index(
+            drop=True
+        )
+
+    def xep_hang_nhom_hang(self, bang: pd.DataFrame, so_nhom: int) -> pd.DataFrame:
+        """Xep hang cac nhom hang theo tong doanh thu, bo nhom khong ro ten.
+
+        Tham so:
+            bang: bang du lieu da loc theo don hop le va theo ky.
+            so_nhom: so nhom hang dung dau can lay.
+
+        Tra ve:
+            Bang gom toi da so_nhom dong, xep theo tong doanh thu giam dan.
+
+        Ngoai le:
+            DuLieuRongError: khi khong con dong nao sau khi bo nhom khong ro ten.
+            ThieuCotError: khi bang thieu cot nhom hang hoac cot doanh thu.
+        """
+        cot_nhom = self.cai_dat["cot_nhom_hang"]
+        nhan_thieu = self.cau_hinh.muc("lam_sach")["nhan_nhom_hang_thieu"]
+        self.kiem_tra_cot(bang, [cot_nhom])
+        bang_nhom_that = bang[bang[cot_nhom] != nhan_thieu]
+        return self.tong_hop(bang_nhom_that, [cot_nhom]).head(so_nhom)
