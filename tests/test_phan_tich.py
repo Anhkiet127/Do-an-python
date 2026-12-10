@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from olist_doanh_thu.cau_hinh import CauHinh
-from olist_doanh_thu.lop_co_so import ThieuCotError
+from olist_doanh_thu.lop_co_so import DuLieuRongError, ThieuCotError
 from olist_doanh_thu.phan_tich import PhanTichDoanhThu
 
 TEP_MAU = Path(__file__).parent / "du_lieu_mau" / "mau_phan_tich.csv"
@@ -119,3 +119,25 @@ def phan_tich(cau_hinh) -> PhanTichDoanhThu:
 
 def test_khoi_tao_doc_muc_phan_tich(phan_tich, cau_hinh):
     assert phan_tich.cai_dat == cau_hinh.muc("phan_tich")
+
+def test_tong_hop_theo_bang(phan_tich, bang_mau):
+    bang_hop_le = PhanTichDoanhThu.loc_don_hop_le(
+        bang_mau, "order_status", ["canceled", "unavailable"]
+    )
+    bang_ky = PhanTichDoanhThu.loc_theo_ky(
+        bang_hop_le, "order_purchase_timestamp", [2017, 2018], 1, 8
+    )
+    ket_qua = phan_tich.tong_hop(bang_ky, ["customer_state"])
+    assert list(ket_qua["customer_state"]) == ["SP", "RJ"]
+    assert list(ket_qua["tong_doanh_thu"]) == [250, 200]
+    assert list(ket_qua["so_dong"]) == [2, 2]
+
+
+def test_tong_hop_thieu_cot_nhom(phan_tich, bang_mau):
+    with pytest.raises(ThieuCotError):
+        phan_tich.tong_hop(bang_mau, ["cot_khong_co"])
+
+
+def test_tong_hop_bang_rong(phan_tich, bang_mau):
+    with pytest.raises(DuLieuRongError):
+        phan_tich.tong_hop(bang_mau.iloc[0:0], ["customer_state"])
