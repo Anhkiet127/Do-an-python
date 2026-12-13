@@ -60,8 +60,8 @@ class LamSachDonHang:
                 toan gia tri thieu.
             ThieuCotError: khi bang thieu it nhat mot cot bat buoc.
         """
-        if bang.empty():
-            raise DuLieuRongError("")
+        if bang.empty:
+            raise DuLieuRongError("Bang du lieu dau vao khong co dong nao.")
         cot_bat_buoc = self._lay("cot_bat_buoc")
         cot_thieu = [cot for cot in cot_bat_buoc if cot not in bang.columns]
         if cot_thieu:
@@ -97,7 +97,10 @@ class LamSachDonHang:
             Ban sao cua bang voi cac cot ngay kieu datetime.
         """
         kq = bang.copy()
-        kq[self.cot_ngay] = pd.to_datetime(self.cot_ngay, format="ISO8601", errors="coerce")
+        dinh_dang = self._lay("dinh_dang_ngay")
+        for cot in self.cot_ngay:
+            if cot not in kq.columns:
+                kq[cot] = pd.to_datetime(kq[cot], format=dinh_dang, errors="coerce")
         return kq
 
     def ep_kieu_so(self, bang: pd.DataFrame) -> pd.DataFrame:
@@ -110,7 +113,9 @@ class LamSachDonHang:
             Ban sao cua bang voi cac cot so kieu so thuc.
         """
         kq = bang.copy()
-        kq["cot_so"] = pd.to_numeric("cot_so", errors="coerce")
+        for cot in self._lay("cot_so"):
+            if cot in kq.columns:
+                kq[cot] = pd.to_numeric(kq[cot], errors="coerce").astype("float64")
         return kq
 
     def sua_ten_danh_muc(self, bang: pd.DataFrame) -> pd.DataFrame:
@@ -130,6 +135,7 @@ class LamSachDonHang:
         kq[cot] = kq[cot].replace(chuan_hoa)
         so_dong_sua = int((bang[cot] != kq[cot]).sum())
         nhat_ky.info(f"Sua ten danh muc: {so_dong_sua} dong")
+        return kq
         
 
     def dien_nhom_hang_thieu(self, bang: pd.DataFrame) -> pd.DataFrame:
@@ -207,7 +213,7 @@ class LamSachDonHang:
         cac_cot_ep_kieu = self.cot_ngay + self._lay("cot_so")
         kieu_sai = sum(truoc[cot].dtype != sau[cot].dtype
                        for cot in cac_cot_ep_kieu
-                       if cot not in truoc.columns and cot in sau.columns)
+                       if cot in truoc.columns and cot in sau.columns)
         return {
             "gia_tri_thieu": gia_tri_thieu,
             "ban_ghi_trung": int(len(truoc) - len(sau)),
