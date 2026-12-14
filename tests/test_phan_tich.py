@@ -11,7 +11,7 @@ TEP_MAU = Path(__file__).parent / "du_lieu_mau" / "mau_phan_tich.csv"
 TEP_XEP_HANG = Path(__file__).parent / "du_lieu_mau" / "mau_xep_hang.csv"
 COT_NHOM = "product_category_name_english"
 COT_BANG = "customer_state"
-
+COT_NGAY = "order_purchase_timestamp"
 
 @pytest.fixture
 def bang_mau() -> pd.DataFrame:
@@ -192,3 +192,63 @@ def test_top_bang_theo_nhom_thieu_cot(phan_tich, bang_ky_xep_hang):
     bang_thieu = bang_ky_xep_hang.drop(columns=[COT_BANG])
     with pytest.raises(ThieuCotError):
         phan_tich.top_bang_theo_nhom(bang_thieu, ["toys"], 2)
+@pytest.fixture
+def bang_hop_le_xep_hang() -> pd.DataFrame:
+    """Bang mau xep hang, da bo cac don huy va khong ban duoc."""
+    bang = pd.read_csv(TEP_XEP_HANG, parse_dates=[COT_NGAY])
+    return PhanTichDoanhThu.loc_don_hop_le(
+        bang, "order_status", ["canceled", "unavailable"]
+    )
+
+
+def test_tang_truong_theo_nhom_so_tinh_tay(
+    phan_tich: PhanTichDoanhThu, bang_hop_le_xep_hang: pd.DataFrame
+) -> None:
+    """Tang truong khop so tinh tay tren tep mau."""
+    cac_nhom = ["toys", "books", "sports", "garden"]
+    ket_qua = phan_tich.tang_truong_theo_nhom(bang_hop_le_xep_hang, cac_nhom)
+    theo_nhom = ket_qua.set_index(COT_NHOM)
+    assert theo_nhom.loc["toys", "doanh_thu_nam_co_so"] == 150
+    assert theo_nhom.loc["toys", "doanh_thu_nam_so_sanh"] == 300
+    assert theo_nhom.loc["toys", "tang_truong_phan_tram"] == pytest.approx(100.0)
+    assert theo_nhom.loc["books", "tang_truong_phan_tram"] == pytest.approx(175.0)
+    assert theo_nhom.loc["sports", "tang_truong_phan_tram"] == pytest.approx(50.0)
+    assert theo_nhom.loc["garden", "tang_truong_phan_tram"] == pytest.approx(0.0)
+
+
+def test_tang_truong_theo_nhom_nam_co_so_bang_khong(
+    phan_tich: PhanTichDoanhThu, bang_hop_le_xep_hang: pd.DataFrame
+) -> None:
+    """Nhom khong co doanh thu nam co so thi tang truong la gia tri thieu."""
+    ket_qua = phan_tich.tang_truong_theo_nhom(bang_hop_le_xep_hang, ["pets"])
+    dong_pets = ket_qua.iloc[0]
+    assert dong_pets["doanh_thu_nam_co_so"] == 0
+    assert dong_pets["doanh_thu_nam_so_sanh"] == 200
+    assert pd.isna(dong_pets["tang_truong_phan_tram"])
+
+
+def test_tang_truong_theo_nhom_giu_thu_tu_nhom_truyen_vao(
+    phan_tich: PhanTichDoanhThu, bang_hop_le_xep_hang: pd.DataFrame
+) -> None:
+    """Thu tu dong ket qua giong thu tu danh sach nhom truyen vao."""
+    cac_nhom = ["sports", "toys", "books"]
+    ket_qua = phan_tich.tang_truong_theo_nhom(bang_hop_le_xep_hang, cac_nhom)
+    assert list(ket_qua[COT_NHOM]) == cac_nhom
+
+
+def test_tang_truong_theo_nhom_bang_rong(
+    phan_tich: PhanTichDoanhThu, bang_hop_le_xep_hang: pd.DataFrame
+) -> None:
+    """Bang rong thi bao DuLieuRongError."""
+    bang_rong = bang_hop_le_xep_hang.iloc[0:0]
+    with pytest.raises(DuLieuRongError):
+        phan_tich.tang_truong_theo_nhom(bang_rong, ["toys"])
+
+
+def test_tang_truong_theo_nhom_thieu_cot_ngay(
+    phan_tich: PhanTichDoanhThu, bang_hop_le_xep_hang: pd.DataFrame
+) -> None:
+    """Thieu cot ngay dat thi bao ThieuCotError."""
+    bang_thieu_cot = bang_hop_le_xep_hang.drop(columns=[COT_NGAY])
+    with pytest.raises(ThieuCotError):
+        phan_tich.tang_truong_theo_nhom(bang_thieu_cot, ["toys"])
