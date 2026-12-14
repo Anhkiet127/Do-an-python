@@ -172,3 +172,57 @@ class PhanTichDoanhThu:
         tong_nhom = theo_bang.groupby(cot_nhom)["tong_doanh_thu"].transform("sum")
         theo_bang["ty_trong_phan_tram"] = theo_bang["tong_doanh_thu"] / tong_nhom * 100
         return theo_bang.groupby(cot_nhom).head(so_bang).reset_index(drop=True)
+
+    def tang_truong_theo_nhom(
+        self, bang: pd.DataFrame, cac_nhom: list[str]
+    ) -> pd.DataFrame:
+        """Tinh phan tram tang doanh thu cua tung nhom giua hai nam, cung ky.
+
+        Tham so:
+            bang: bang du lieu da loc theo don hop le, chua loc theo ky.
+            cac_nhom: ten cac nhom hang can tinh, giu nguyen thu tu nay.
+
+        Tra ve:
+            Bang moi, moi dong la mot nhom, gom cac cot doanh_thu_nam_co_so,
+            doanh_thu_nam_so_sanh, tang_truong_phan_tram. Cot cuoi la gia tri
+            thieu khi doanh thu nam co so bang 0.
+
+        Ngoai le:
+            DuLieuRongError: khi bang khong co dong nao.
+            ThieuCotError: khi bang thieu cot nhom hang, cot ngay hoac cot doanh thu.
+        """
+        cot_nhom = self.cai_dat["cot_nhom_hang"]
+        cot_ngay = self.cai_dat["cot_ngay_dat"]
+        cot_doanh_thu = self.cai_dat["cot_doanh_thu"]
+        thang_dau = self.cai_dat["thang_bat_dau"]
+        thang_cuoi = self.cai_dat["thang_ket_thuc"]
+        if bang.empty:
+            raise DuLieuRongError("Bang du lieu rong, khong the tinh tang truong.")
+        self.kiem_tra_cot(bang, [cot_nhom, cot_ngay, cot_doanh_thu])
+
+        bang_nam_co_so = self.loc_theo_ky(
+            bang, cot_ngay, [self.cai_dat["nam_co_so"]], thang_dau, thang_cuoi
+        )
+        bang_nam_so_sanh = self.loc_theo_ky(
+            bang, cot_ngay, [self.cai_dat["nam_so_sanh"]], thang_dau, thang_cuoi
+        )
+
+        cac_dong = []
+        for nhom in cac_nhom:
+            doanh_thu_cu = bang_nam_co_so.loc[
+                bang_nam_co_so[cot_nhom] == nhom, cot_doanh_thu
+            ].sum()
+            doanh_thu_moi = bang_nam_so_sanh.loc[
+                bang_nam_so_sanh[cot_nhom] == nhom, cot_doanh_thu
+            ].sum()
+            cac_dong.append(
+                {
+                    cot_nhom: nhom,
+                    "doanh_thu_nam_co_so": doanh_thu_cu,
+                    "doanh_thu_nam_so_sanh": doanh_thu_moi,
+                    "tang_truong_phan_tram": self.tinh_phan_tram_tang(
+                        doanh_thu_cu, doanh_thu_moi
+                    ),
+                }
+            )
+        return pd.DataFrame(cac_dong)
