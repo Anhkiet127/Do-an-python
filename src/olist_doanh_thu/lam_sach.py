@@ -99,7 +99,7 @@ class LamSachDonHang:
         kq = bang.copy()
         dinh_dang = self._lay("dinh_dang_ngay")
         for cot in self.cot_ngay:
-            if cot not in kq.columns:
+            if cot in kq.columns:
                 kq[cot] = pd.to_datetime(kq[cot], format=dinh_dang, errors="coerce")
         return kq
 
@@ -129,7 +129,7 @@ class LamSachDonHang:
         """
         cot = self._lay("cot_nhom_hang_dich")
         if cot not in bang.columns:
-            raise ThieuCotError(f"Bang du lieu thieu cot '{cot}.")
+            raise ThieuCotError(f"Bang du lieu thieu cot '{cot}'.")
         kq = bang.copy()
         chuan_hoa = self._lay("chuan_hoa_danh_muc")
         kq[cot] = kq[cot].replace(chuan_hoa)
