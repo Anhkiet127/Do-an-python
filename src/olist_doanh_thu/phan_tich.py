@@ -146,6 +146,7 @@ class PhanTichDoanhThu:
         self.kiem_tra_cot(bang, [cot_nhom])
         bang_nhom_that = bang[bang[cot_nhom] != nhan_thieu]
         return self.tong_hop(bang_nhom_that, [cot_nhom]).head(so_nhom)
+
     def top_bang_theo_nhom(
         self, bang: pd.DataFrame, cac_nhom: list[str], so_bang: int
     ) -> pd.DataFrame:
