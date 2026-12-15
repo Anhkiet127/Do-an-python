@@ -5,6 +5,7 @@ from pathlib import Path
 import pandas as pd
 from matplotlib.figure import Figure
 
+from .cau_hinh import CauHinh
 from .lop_co_so import DuLieuRongError
 from .phan_tich import PhanTichDoanhThu
 
@@ -201,3 +202,21 @@ class VeBieuDo:
             hinh.savefig(tep, dpi=self.cai_dat["dpi"], format=self.cai_dat["dinh_dang"])
             cac_tep.append(tep)
         return cac_tep
+
+
+def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+    """Ve cac bieu do ket qua va luu thanh tep PNG trong thu muc chi dinh.
+
+    Tham so:
+        df: bang du lieu da lam sach.
+        thu_muc_ra: thu muc ghi cac tep anh, tu tao neu chua co.
+
+    Tra ve:
+        Danh sach duong dan cac tep PNG da ghi.
+
+    Ngoai le:
+        DuLieuRongError: khi khong con dong nao de ve.
+        ThieuCotError: khi bang thieu mot cot can dung.
+    """
+    bo_ve = VeBieuDo(PhanTichDoanhThu(CauHinh.tu_tep()))
+    return bo_ve.luu_cac_hinh(df, thu_muc_ra)

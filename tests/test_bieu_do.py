@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 from matplotlib.image import imread
 
-from olist_doanh_thu.bieu_do import VeBieuDo
+from olist_doanh_thu.bieu_do import VeBieuDo, ve_bieu_do
 from olist_doanh_thu.cau_hinh import CauHinh
 from olist_doanh_thu.lop_co_so import DuLieuRongError, ThieuCotError
 from olist_doanh_thu.phan_tich import PhanTichDoanhThu
@@ -120,3 +120,25 @@ def test_luu_cac_hinh_bang_rong_khong_tao_thu_muc(bo_ve, bang_tho, tmp_path):
     with pytest.raises(DuLieuRongError):
         bo_ve.luu_cac_hinh(bang_tho.iloc[0:0], thu_muc)
     assert not thu_muc.exists()
+
+
+def test_ve_bieu_do_ham_cong_khai_thuong(bang_tho, tmp_path):
+    cac_tep = ve_bieu_do(bang_tho, tmp_path)
+    assert len(cac_tep) == 3
+    assert all(tep.exists() and tep.parent == tmp_path for tep in cac_tep)
+
+
+def test_ve_bieu_do_bang_rong(bang_tho, tmp_path):
+    with pytest.raises(DuLieuRongError):
+        ve_bieu_do(bang_tho.iloc[0:0], tmp_path)
+
+
+def test_ve_bieu_do_thieu_cot_doanh_thu(bang_tho, tmp_path):
+    with pytest.raises(ThieuCotError):
+        ve_bieu_do(bang_tho.drop(columns=["price"]), tmp_path)
+
+
+def test_ve_bieu_do_cot_doanh_thu_toan_thieu(bang_tho, tmp_path):
+    bang_tho["price"] = float("nan")
+    cac_tep = ve_bieu_do(bang_tho, tmp_path)
+    assert len(cac_tep) == 3
