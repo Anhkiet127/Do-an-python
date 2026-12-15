@@ -2,8 +2,9 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from matplotlib.image import imread
 
-from olist_doanh_thu.bieu_do import VeBieuDo
+from olist_doanh_thu.bieu_do import VeBieuDo, ve_bieu_do
 from olist_doanh_thu.cau_hinh import CauHinh
 from olist_doanh_thu.lop_co_so import DuLieuRongError, ThieuCotError
 from olist_doanh_thu.phan_tich import PhanTichDoanhThu
@@ -90,3 +91,54 @@ def test_ve_tang_truong_thieu_cot(bo_ve, ba_bang):
     bang_thieu = ba_bang[2].drop(columns=["tang_truong_phan_tram"])
     with pytest.raises(ThieuCotError):
         bo_ve.ve_tang_truong(bang_thieu)
+
+
+@pytest.fixture
+def bang_tho() -> pd.DataFrame:
+    return pd.read_csv(TEP_XEP_HANG, parse_dates=["order_purchase_timestamp"])
+
+
+def test_luu_cac_hinh_ghi_ba_tep_dung_do_phan_giai(bo_ve, bang_tho, tmp_path):
+    cac_tep = bo_ve.luu_cac_hinh(bang_tho, tmp_path)
+    assert sorted(tep.name for tep in tmp_path.iterdir()) == [
+        "h1_doanh_thu_nhom_hang.png",
+        "h2_ty_trong_bang.png",
+        "h3_tang_truong.png",
+    ]
+    chieu_rong_mong_doi = int(bo_ve.cai_dat["kich_thuoc"][0] * bo_ve.cai_dat["dpi"])
+    assert imread(cac_tep[0]).shape[1] == chieu_rong_mong_doi
+
+
+def test_luu_cac_hinh_tao_thu_muc_chua_co(bo_ve, bang_tho, tmp_path):
+    thu_muc = tmp_path / "chua_co"
+    bo_ve.luu_cac_hinh(bang_tho, thu_muc)
+    assert thu_muc.is_dir()
+
+
+def test_luu_cac_hinh_bang_rong_khong_tao_thu_muc(bo_ve, bang_tho, tmp_path):
+    thu_muc = tmp_path / "khong_duoc_tao"
+    with pytest.raises(DuLieuRongError):
+        bo_ve.luu_cac_hinh(bang_tho.iloc[0:0], thu_muc)
+    assert not thu_muc.exists()
+
+
+def test_ve_bieu_do_ham_cong_khai_thuong(bang_tho, tmp_path):
+    cac_tep = ve_bieu_do(bang_tho, tmp_path)
+    assert len(cac_tep) == 3
+    assert all(tep.exists() and tep.parent == tmp_path for tep in cac_tep)
+
+
+def test_ve_bieu_do_bang_rong(bang_tho, tmp_path):
+    with pytest.raises(DuLieuRongError):
+        ve_bieu_do(bang_tho.iloc[0:0], tmp_path)
+
+
+def test_ve_bieu_do_thieu_cot_doanh_thu(bang_tho, tmp_path):
+    with pytest.raises(ThieuCotError):
+        ve_bieu_do(bang_tho.drop(columns=["price"]), tmp_path)
+
+
+def test_ve_bieu_do_cot_doanh_thu_toan_thieu(bang_tho, tmp_path):
+    bang_tho["price"] = float("nan")
+    cac_tep = ve_bieu_do(bang_tho, tmp_path)
+    assert len(cac_tep) == 3
