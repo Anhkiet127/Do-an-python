@@ -113,3 +113,59 @@ class VeBieuDo:
         )
         hinh.tight_layout()
         return hinh
+
+    def ve_tang_truong(self, tang_truong: pd.DataFrame) -> Figure:
+        """Ve bieu do cot ghep doanh thu hai nam cung ky, ghi ty le tang bang nhan chu (hinh H3).
+
+        Tham so:
+            tang_truong: bang do tang_truong_theo_nhom tra ve.
+
+        Tra ve:
+            Doi tuong Figure, chua luu ra tep.
+
+        Ngoai le:
+            DuLieuRongError: khi bang khong co dong nao.
+            ThieuCotError: khi bang thieu cot nhom hang hoac cac cot doanh thu, tang truong.
+        """
+        cai_dat = self.phan_tich.cai_dat
+        cot_nhom = cai_dat["cot_nhom_hang"]
+        if tang_truong.empty:
+            raise DuLieuRongError("Bang tang truong rong, khong the ve hinh H3.")
+        self.phan_tich.kiem_tra_cot(
+            tang_truong,
+            [
+                cot_nhom,
+                "doanh_thu_nam_co_so",
+                "doanh_thu_nam_so_sanh",
+                "tang_truong_phan_tram",
+            ],
+        )
+        vi_tri = list(range(len(tang_truong)))
+        do_rong = 0.4
+        hinh = Figure(figsize=tuple(self.cai_dat["kich_thuoc"]))
+        truc = hinh.subplots()
+        truc.bar(
+            [diem - do_rong / 2 for diem in vi_tri],
+            tang_truong["doanh_thu_nam_co_so"],
+            width=do_rong,
+            label=f"Năm {cai_dat['nam_co_so']}",
+        )
+        cot_so_sanh = truc.bar(
+            [diem + do_rong / 2 for diem in vi_tri],
+            tang_truong["doanh_thu_nam_so_sanh"],
+            width=do_rong,
+            label=f"Năm {cai_dat['nam_so_sanh']}",
+        )
+        nhan = [
+            "không xác định" if pd.isna(gia_tri) else f"{gia_tri:+.1f}%"
+            for gia_tri in tang_truong["tang_truong_phan_tram"]
+        ]
+        truc.bar_label(cot_so_sanh, labels=nhan)
+        truc.set_xticks(vi_tri)
+        truc.set_xticklabels(tang_truong[cot_nhom])
+        truc.set_xlabel("Nhóm hàng")
+        truc.set_ylabel(f"Doanh thu ({self.cai_dat['don_vi_tien']})")
+        truc.set_title(f"Doanh thu cùng kỳ và tỷ lệ tăng ({self.mo_ta_ky()})")
+        truc.legend()
+        hinh.tight_layout()
+        return hinh

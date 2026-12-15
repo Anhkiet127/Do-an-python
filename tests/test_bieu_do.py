@@ -67,3 +67,26 @@ def test_ve_ty_trong_bang_thieu_cot(bo_ve, ba_bang):
     bang_thieu = ba_bang[1].drop(columns=["ty_trong_phan_tram"])
     with pytest.raises(ThieuCotError):
         bo_ve.ve_ty_trong_bang(ba_bang[0], bang_thieu)
+
+
+def test_ve_tang_truong_cot_ghep_va_nhan_phan_tram(bo_ve, ba_bang):
+    hinh = bo_ve.ve_tang_truong(ba_bang[2])
+    truc = hinh.axes[0]
+    cac_nhan = [chu.get_text() for chu in truc.texts]
+    assert len(truc.patches) == 10
+    assert "+175.0%" in cac_nhan
+    assert "không xác định" in cac_nhan
+    assert "BRL" in truc.get_ylabel()
+    assert truc.get_legend() is not None
+    assert truc.get_ylim()[0] <= 0
+
+
+def test_ve_tang_truong_bang_rong(bo_ve, ba_bang):
+    with pytest.raises(DuLieuRongError):
+        bo_ve.ve_tang_truong(ba_bang[2].iloc[0:0])
+
+
+def test_ve_tang_truong_thieu_cot(bo_ve, ba_bang):
+    bang_thieu = ba_bang[2].drop(columns=["tang_truong_phan_tram"])
+    with pytest.raises(ThieuCotError):
+        bo_ve.ve_tang_truong(bang_thieu)
