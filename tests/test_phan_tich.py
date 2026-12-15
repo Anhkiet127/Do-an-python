@@ -13,6 +13,7 @@ COT_NHOM = "product_category_name_english"
 COT_BANG = "customer_state"
 COT_NGAY = "order_purchase_timestamp"
 
+
 @pytest.fixture
 def bang_mau() -> pd.DataFrame:
     return pd.read_csv(TEP_MAU, parse_dates=["order_purchase_timestamp"])
@@ -173,6 +174,8 @@ def test_xep_hang_nhom_hang_thieu_cot(phan_tich, bang_ky_xep_hang):
     bang_thieu = bang_ky_xep_hang.drop(columns=[COT_NHOM])
     with pytest.raises(ThieuCotError):
         phan_tich.xep_hang_nhom_hang(bang_thieu, 3)
+
+
 def test_top_bang_theo_nhom_ty_trong(phan_tich, bang_ky_xep_hang):
     ket_qua = phan_tich.top_bang_theo_nhom(bang_ky_xep_hang, ["toys", "books"], 2)
     toys = ket_qua[ket_qua[COT_NHOM] == "toys"]
@@ -192,6 +195,8 @@ def test_top_bang_theo_nhom_thieu_cot(phan_tich, bang_ky_xep_hang):
     bang_thieu = bang_ky_xep_hang.drop(columns=[COT_BANG])
     with pytest.raises(ThieuCotError):
         phan_tich.top_bang_theo_nhom(bang_thieu, ["toys"], 2)
+
+
 @pytest.fixture
 def bang_hop_le_xep_hang() -> pd.DataFrame:
     """Bang mau xep hang, da bo cac don huy va khong ban duoc."""
@@ -252,3 +257,53 @@ def test_tang_truong_theo_nhom_thieu_cot_ngay(
     bang_thieu_cot = bang_hop_le_xep_hang.drop(columns=[COT_NGAY])
     with pytest.raises(ThieuCotError):
         phan_tich.tang_truong_theo_nhom(bang_thieu_cot, ["toys"])
+
+
+@pytest.fixture
+def bang_tho_xep_hang() -> pd.DataFrame:
+    return pd.read_csv(TEP_XEP_HANG, parse_dates=[COT_NGAY])
+
+
+def test_tra_loi_cau_hoi_thu_hang_va_tang_truong(phan_tich, bang_tho_xep_hang):
+    ket_qua = phan_tich.tra_loi_cau_hoi(bang_tho_xep_hang)
+    cac_ten = [ket_qua[f"nhom_{thu_hang}_ten"] for thu_hang in range(1, 6)]
+    assert cac_ten == ["books", "toys", "sports", "garden", "pets"]
+    assert ket_qua["nhom_1_doanh_thu"] == pytest.approx(750)
+    assert ket_qua["nhom_1_tang_truong_phan_tram"] == pytest.approx(175.0)
+    assert ket_qua["nhom_4_tang_truong_phan_tram"] == pytest.approx(0.0)
+    assert ket_qua["nhom_5_tang_truong_phan_tram"] == "khong_xac_dinh"
+
+
+def test_tra_loi_cau_hoi_top_bang_va_ty_trong(phan_tich, bang_tho_xep_hang):
+    ket_qua = phan_tich.tra_loi_cau_hoi(bang_tho_xep_hang)
+    assert ket_qua["nhom_1_bang_1_ten"] == "MG"
+    assert ket_qua["nhom_1_bang_1_ty_trong_phan_tram"] == pytest.approx(
+        73.3333, abs=0.001
+    )
+    assert ket_qua["nhom_1_bang_2_ten"] == "SP"
+    assert "nhom_3_bang_2_ten" not in ket_qua
+    assert ket_qua["nhom_4_bang_1_ten"] == "MG"
+
+
+def test_tra_loi_cau_hoi_kieu_gia_tri_thuan(phan_tich, bang_tho_xep_hang):
+    ket_qua = phan_tich.tra_loi_cau_hoi(bang_tho_xep_hang)
+    assert all(type(gia_tri) in (str, float) for gia_tri in ket_qua.values())
+
+
+def test_tra_loi_cau_hoi_bang_rong(phan_tich, bang_tho_xep_hang):
+    with pytest.raises(DuLieuRongError):
+        phan_tich.tra_loi_cau_hoi(bang_tho_xep_hang.iloc[0:0])
+
+
+def test_tra_loi_cau_hoi_thieu_cot_doanh_thu(phan_tich, bang_tho_xep_hang):
+    bang_thieu = bang_tho_xep_hang.drop(columns=["price"])
+    with pytest.raises(ThieuCotError):
+        phan_tich.tra_loi_cau_hoi(bang_thieu)
+
+
+def test_tra_loi_cau_hoi_cot_doanh_thu_toan_thieu(phan_tich, bang_tho_xep_hang):
+    bang_tho_xep_hang["price"] = float("nan")
+    ket_qua = phan_tich.tra_loi_cau_hoi(bang_tho_xep_hang)
+    assert ket_qua["nhom_1_doanh_thu"] == 0.0
+    assert ket_qua["nhom_1_tang_truong_phan_tram"] == "khong_xac_dinh"
+    assert ket_qua["nhom_1_bang_1_ty_trong_phan_tram"] == "khong_xac_dinh"
