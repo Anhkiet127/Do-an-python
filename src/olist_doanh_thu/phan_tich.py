@@ -227,3 +227,89 @@ class PhanTichDoanhThu:
                 }
             )
         return pd.DataFrame(cac_dong)
+
+    @staticmethod
+    def doi_sang_so_thuc(gia_tri: float | None) -> float | str:
+        """Doi mot gia tri sang so thuc cua Python, hoac chuoi khi khong xac dinh.
+
+        Tham so:
+            gia_tri: so can doi, co the la NaN hoac None khi khong tinh duoc.
+
+        Tra ve:
+            So thuc cua Python, hoac chuoi "khong_xac_dinh" khi gia_tri thieu.
+        """
+        if pd.isna(gia_tri):
+            return "khong_xac_dinh"
+        return float(gia_tri)
+
+    def tinh_ba_bang_ket_qua(
+        self, bang: pd.DataFrame
+    ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+        """Tinh ba bang ket qua: xep hang nhom, top bang theo nhom, tang truong.
+
+        Tham so:
+            bang: bang du lieu da lam sach, do lam_sach tra ve.
+
+        Tra ve:
+            Bo ba (top_nhom, top_bang, tang_truong), tat ca theo cau hinh phan_tich.
+
+        Ngoai le:
+            DuLieuRongError: khi khong con dong nao de xep hang.
+            ThieuCotError: khi bang thieu mot cot can dung.
+        """
+        cai_dat = self.cai_dat
+        bang_hop_le = self.loc_don_hop_le(
+            bang, cai_dat["cot_trang_thai"], cai_dat["trang_thai_loai"]
+        )
+        bang_ky = self.loc_theo_ky(
+            bang_hop_le,
+            cai_dat["cot_ngay_dat"],
+            [cai_dat["nam_co_so"], cai_dat["nam_so_sanh"]],
+            cai_dat["thang_bat_dau"],
+            cai_dat["thang_ket_thuc"],
+        )
+        top_nhom = self.xep_hang_nhom_hang(bang_ky, cai_dat["so_nhom_hang_dau"])
+        cac_nhom = list(top_nhom[cai_dat["cot_nhom_hang"]])
+        top_bang = self.top_bang_theo_nhom(bang_ky, cac_nhom, cai_dat["so_bang_dau"])
+        tang_truong = self.tang_truong_theo_nhom(bang_hop_le, cac_nhom)
+        return top_nhom, top_bang, tang_truong
+
+    def tra_loi_cau_hoi(self, bang: pd.DataFrame) -> dict[str, object]:
+        """Tra loi cau hoi phan tich bang mot tu dien phang.
+
+        Tham so:
+            bang: bang du lieu da lam sach, do lam_sach tra ve.
+
+        Tra ve:
+            Tu dien phang, khoa theo thu hang: nhom_1_ten, nhom_1_doanh_thu,
+            nhom_1_tang_truong_phan_tram, nhom_1_bang_1_ten,
+            nhom_1_bang_1_ty_trong_phan_tram, ... Gia tri la str hoac float.
+
+        Ngoai le:
+            DuLieuRongError: khi khong con dong nao de xep hang.
+            ThieuCotError: khi bang thieu mot cot can dung.
+        """
+        cot_nhom = self.cai_dat["cot_nhom_hang"]
+        cot_bang = self.cai_dat["cot_bang"]
+        top_nhom, top_bang, tang_truong = self.tinh_ba_bang_ket_qua(bang)
+        cac_nhom = list(top_nhom[cot_nhom])
+        cac_doanh_thu = list(top_nhom["tong_doanh_thu"])
+        cac_tang_truong = list(tang_truong["tang_truong_phan_tram"])
+
+        ket_qua: dict[str, object] = {}
+        for thu_hang, nhom in enumerate(cac_nhom, start=1):
+            tien_to = f"nhom_{thu_hang}"
+            ket_qua[f"{tien_to}_ten"] = str(nhom)
+            ket_qua[f"{tien_to}_doanh_thu"] = float(cac_doanh_thu[thu_hang - 1])
+            ket_qua[f"{tien_to}_tang_truong_phan_tram"] = self.doi_sang_so_thuc(
+                cac_tang_truong[thu_hang - 1]
+            )
+            bang_cua_nhom = top_bang[top_bang[cot_nhom] == nhom]
+            cac_bang = zip(bang_cua_nhom[cot_bang], bang_cua_nhom["ty_trong_phan_tram"])
+            for thu_tu, (ten_bang, ty_trong) in enumerate(cac_bang, start=1):
+                tien_to_bang = f"{tien_to}_bang_{thu_tu}"
+                ket_qua[f"{tien_to_bang}_ten"] = str(ten_bang)
+                ket_qua[f"{tien_to_bang}_ty_trong_phan_tram"] = self.doi_sang_so_thuc(
+                    ty_trong
+                )
+        return ket_qua
