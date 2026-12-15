@@ -313,3 +313,38 @@ class PhanTichDoanhThu:
                     ty_trong
                 )
         return ket_qua
+
+
+def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    """Tong hop doanh thu theo cac cot duoc chi dinh.
+
+    Tham so:
+        df: bang du lieu da lam sach.
+        theo: danh sach ten cot dung de nhom.
+
+    Tra ve:
+        Bang moi, moi dong la mot nhom, kem cac cot thong ke mo ta.
+
+    Ngoai le:
+        DuLieuRongError: khi bang khong co dong nao.
+        ThieuCotError: khi mot ten cot trong `theo` khong co trong df.
+    """
+    phan_tich = PhanTichDoanhThu(CauHinh.tu_tep())
+    return phan_tich.tong_hop(df, theo)
+
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+    """Tra loi cau hoi phan tich: top nhom hang, top bang, ty trong, tang truong.
+
+    Tham so:
+        df: bang du lieu da lam sach.
+
+    Tra ve:
+        Tu dien phang, khoa theo thu hang, gia tri la str hoac float.
+
+    Ngoai le:
+        DuLieuRongError: khi khong con dong nao de xep hang.
+        ThieuCotError: khi bang thieu mot cot can dung.
+    """
+    phan_tich = PhanTichDoanhThu(CauHinh.tu_tep())
+    return phan_tich.tra_loi_cau_hoi(df)
