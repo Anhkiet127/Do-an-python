@@ -5,7 +5,7 @@ import pytest
 
 from olist_doanh_thu.cau_hinh import CauHinh
 from olist_doanh_thu.lop_co_so import DuLieuRongError, ThieuCotError
-from olist_doanh_thu.phan_tich import PhanTichDoanhThu
+from olist_doanh_thu.phan_tich import PhanTichDoanhThu, tong_hop, tra_loi_cau_hoi
 
 TEP_MAU = Path(__file__).parent / "du_lieu_mau" / "mau_phan_tich.csv"
 TEP_XEP_HANG = Path(__file__).parent / "du_lieu_mau" / "mau_xep_hang.csv"
@@ -307,3 +307,55 @@ def test_tra_loi_cau_hoi_cot_doanh_thu_toan_thieu(phan_tich, bang_tho_xep_hang):
     assert ket_qua["nhom_1_doanh_thu"] == 0.0
     assert ket_qua["nhom_1_tang_truong_phan_tram"] == "khong_xac_dinh"
     assert ket_qua["nhom_1_bang_1_ty_trong_phan_tram"] == "khong_xac_dinh"
+
+
+def test_tong_hop_ham_cong_khai_thuong(bang_ky_xep_hang):
+    ket_qua = tong_hop(bang_ky_xep_hang, [COT_BANG])
+    assert list(ket_qua[COT_BANG]) == ["SP", "MG", "RJ"]
+    assert list(ket_qua["tong_doanh_thu"]) == [1650, 650, 500]
+
+
+def test_tong_hop_ham_cong_khai_thieu_cot(bang_ky_xep_hang):
+    with pytest.raises(ThieuCotError):
+        tong_hop(bang_ky_xep_hang, ["cot_khong_co"])
+
+
+def test_tra_loi_cau_hoi_ham_cong_khai_thuong(bang_tho_xep_hang):
+    ket_qua = tra_loi_cau_hoi(bang_tho_xep_hang)
+    assert ket_qua["nhom_1_ten"] == "books"
+
+
+def test_tra_loi_cau_hoi_ham_cong_khai_bang_rong(bang_tho_xep_hang):
+    with pytest.raises(DuLieuRongError):
+        tra_loi_cau_hoi(bang_tho_xep_hang.iloc[0:0])
+
+
+def test_luu_cac_bang_ghi_ba_tep(phan_tich, bang_tho_xep_hang, tmp_path):
+    cac_tep = phan_tich.luu_cac_bang(bang_tho_xep_hang, tmp_path)
+    ten_cac_tep = sorted(tep.name for tep in cac_tep)
+    assert ten_cac_tep == [
+        "b1_top_nhom_hang.csv",
+        "b2_top_bang_theo_nhom.csv",
+        "b3_tang_truong.csv",
+    ]
+    assert all(tep.exists() for tep in cac_tep)
+
+
+def test_luu_cac_bang_noi_dung_dung(phan_tich, bang_tho_xep_hang, tmp_path):
+    cac_tep = phan_tich.luu_cac_bang(bang_tho_xep_hang, tmp_path)
+    bang_nhom = pd.read_csv(cac_tep[0])
+    assert list(bang_nhom[COT_NHOM]) == ["books", "toys", "sports", "garden", "pets"]
+    assert list(bang_nhom["tong_doanh_thu"]) == [750, 450, 300, 200, 200]
+
+
+def test_luu_cac_bang_tao_thu_muc_chua_co(phan_tich, bang_tho_xep_hang, tmp_path):
+    thu_muc = tmp_path / "chua_co"
+    phan_tich.luu_cac_bang(bang_tho_xep_hang, thu_muc)
+    assert thu_muc.is_dir()
+
+
+def test_luu_cac_bang_bang_rong_khong_tao_tep(phan_tich, bang_tho_xep_hang, tmp_path):
+    thu_muc = tmp_path / "khong_duoc_tao"
+    with pytest.raises(DuLieuRongError):
+        phan_tich.luu_cac_bang(bang_tho_xep_hang.iloc[0:0], thu_muc)
+    assert not thu_muc.exists()
