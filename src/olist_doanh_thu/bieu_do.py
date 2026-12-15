@@ -59,3 +59,57 @@ class VeBieuDo:
         truc.legend()
         hinh.tight_layout()
         return hinh
+
+    def ve_ty_trong_bang(
+        self, top_nhom: pd.DataFrame, top_bang: pd.DataFrame
+    ) -> Figure:
+        """Ve bieu do cot chong 100% ty trong cac bang trong tung nhom hang (hinh H2).
+
+        Tham so:
+            top_nhom: bang xep hang nhom hang, dung de xep thu tu cac cot.
+            top_bang: bang top bang theo nhom do top_bang_theo_nhom tra ve.
+
+        Tra ve:
+            Doi tuong Figure, chua luu ra tep. Phan con thieu den 100% la
+            "Cac bang con lai".
+
+        Ngoai le:
+            DuLieuRongError: khi bang top_bang khong co dong nao.
+            ThieuCotError: khi bang thieu cot nhom, cot bang hoac ty_trong_phan_tram.
+        """
+        cot_nhom = self.phan_tich.cai_dat["cot_nhom_hang"]
+        cot_bang = self.phan_tich.cai_dat["cot_bang"]
+        if top_bang.empty:
+            raise DuLieuRongError("Bang top bang rong, khong the ve hinh H2.")
+        self.phan_tich.kiem_tra_cot(
+            top_bang, [cot_nhom, cot_bang, "ty_trong_phan_tram"]
+        )
+        ty_trong = top_bang.pivot(
+            index=cot_nhom, columns=cot_bang, values="ty_trong_phan_tram"
+        )
+        ty_trong = ty_trong.reindex(list(top_nhom[cot_nhom])).fillna(0)
+        ty_trong["Các bang còn lại"] = (100 - ty_trong.sum(axis=1)).clip(lower=0)
+        bang_ve = ty_trong.iloc[::-1]
+
+        hinh = Figure(figsize=tuple(self.cai_dat["kich_thuoc"]))
+        truc = hinh.subplots()
+        vi_tri_trai = pd.Series(0.0, index=bang_ve.index)
+        for ten_bang in bang_ve.columns:
+            do_rong = bang_ve[ten_bang]
+            cac_thanh = truc.barh(
+                bang_ve.index, do_rong, left=vi_tri_trai.to_numpy(), label=ten_bang
+            )
+            nhan = [f"{gia_tri:.1f}%" if gia_tri >= 5 else "" for gia_tri in do_rong]
+            truc.bar_label(cac_thanh, labels=nhan, label_type="center")
+            vi_tri_trai = vi_tri_trai + do_rong
+        truc.set_xlim(0, 100)
+        truc.set_xlabel("Tỷ trọng trong doanh thu của nhóm hàng (%)")
+        truc.set_ylabel("Nhóm hàng")
+        truc.set_title(
+            f"Tỷ trọng doanh thu theo bang trong từng nhóm ({self.mo_ta_ky()})"
+        )
+        truc.legend(
+            title="Bang", loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=4
+        )
+        hinh.tight_layout()
+        return hinh
