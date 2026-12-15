@@ -1,5 +1,7 @@
 """Dung va luu cac bieu do ket qua cua du an."""
 
+from pathlib import Path
+
 import pandas as pd
 from matplotlib.figure import Figure
 
@@ -169,3 +171,33 @@ class VeBieuDo:
         truc.legend()
         hinh.tight_layout()
         return hinh
+
+    def luu_cac_hinh(self, bang: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+        """Ve ba hinh H1, H2, H3 va luu thanh tep anh.
+
+        Tham so:
+            bang: bang du lieu da lam sach, do lam_sach tra ve.
+            thu_muc_ra: thu muc ghi tep anh, tu tao neu chua co.
+
+        Tra ve:
+            Danh sach duong dan cua ba tep da ghi.
+
+        Ngoai le:
+            DuLieuRongError: khi khong con dong nao de ve.
+            ThieuCotError: khi bang thieu mot cot can dung.
+        """
+        ten_tep = self.phan_tich.cau_hinh.muc("ten_tep_ra")
+        top_nhom, top_bang, tang_truong = self.phan_tich.tinh_ba_bang_ket_qua(bang)
+        cac_hinh = {
+            ten_tep["hinh_doanh_thu_nhom"]: self.ve_doanh_thu_nhom(top_nhom),
+            ten_tep["hinh_ty_trong_bang"]: self.ve_ty_trong_bang(top_nhom, top_bang),
+            ten_tep["hinh_tang_truong"]: self.ve_tang_truong(tang_truong),
+        }
+        thu_muc = Path(thu_muc_ra)
+        thu_muc.mkdir(parents=True, exist_ok=True)
+        cac_tep = []
+        for ten, hinh in cac_hinh.items():
+            tep = thu_muc / ten
+            hinh.savefig(tep, dpi=self.cai_dat["dpi"], format=self.cai_dat["dinh_dang"])
+            cac_tep.append(tep)
+        return cac_tep
