@@ -1,5 +1,7 @@
 """Tinh doanh thu theo nhom hang va bang, ty trong va tang truong."""
 
+from pathlib import Path
+
 import pandas as pd
 
 from .cau_hinh import CauHinh
@@ -313,6 +315,38 @@ class PhanTichDoanhThu:
                     ty_trong
                 )
         return ket_qua
+
+    def luu_cac_bang(
+        self, bang: pd.DataFrame, thu_muc_ra: str | Path | None = None
+    ) -> list[Path]:
+        """Luu ba bang ket qua ra tep CSV.
+
+        Tham so:
+            bang: bang du lieu da lam sach, do lam_sach tra ve.
+            thu_muc_ra: thu muc ghi tep, mac dinh la thu muc bang trong cau hinh.
+
+        Tra ve:
+            Danh sach duong dan cua ba tep da ghi.
+
+        Ngoai le:
+            DuLieuRongError: khi khong con dong nao de xep hang.
+            ThieuCotError: khi bang thieu mot cot can dung.
+        """
+        thu_muc = Path(thu_muc_ra) if thu_muc_ra else self.cau_hinh.duong_dan("bang")
+        ten_tep = self.cau_hinh.muc("ten_tep_ra")
+        top_nhom, top_bang, tang_truong = self.tinh_ba_bang_ket_qua(bang)
+        thu_muc.mkdir(parents=True, exist_ok=True)
+        cac_bang = {
+            ten_tep["bang_top_nhom_hang"]: top_nhom,
+            ten_tep["bang_top_bang_theo_nhom"]: top_bang,
+            ten_tep["bang_tang_truong"]: tang_truong,
+        }
+        cac_tep = []
+        for ten, bang_ket_qua in cac_bang.items():
+            tep = thu_muc / ten
+            bang_ket_qua.to_csv(tep, index=False, encoding="utf-8")
+            cac_tep.append(tep)
+        return cac_tep
 
 
 def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
