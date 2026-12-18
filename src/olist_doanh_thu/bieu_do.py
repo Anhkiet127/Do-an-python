@@ -55,6 +55,7 @@ class VeBieuDo:
         truc = hinh.subplots()
         truc.barh(bang_ve[cot_nhom], bang_ve["tong_doanh_thu"], label="Doanh thu")
         truc.set_xlabel(f"Doanh thu ({self.cai_dat['don_vi_tien']})")
+        truc.ticklabel_format(axis="x", style="plain", useOffset=False)
         truc.set_ylabel("Nhóm hàng")
         truc.set_title(
             f"Doanh thu {len(top_nhom)} nhóm hàng cao nhất ({self.mo_ta_ky()})"
