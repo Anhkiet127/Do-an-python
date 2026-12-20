@@ -32,6 +32,7 @@ def test_bo_dung_hai_ban_ghi_trung(bang_mau: pd.DataFrame) -> None:
 
 def test_ep_kieu_ngay_va_so(bang_mau: pd.DataFrame) -> None:
     """Ep kieu ngay va so, khong hop le tro thanh gia tri thieu."""
+    bang_mau["price"] = bang_mau["price"].astype("object")
     bang_mau.loc[0, "order_delivered_at"] = "khong-phai-ngay"
     bang_mau.loc[0, "price"] = "khong-phai-so"
     ket_qua = lam_sach(bang_mau)
