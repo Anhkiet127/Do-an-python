@@ -10,7 +10,7 @@ DUONG_DAN_MAU = (Path(__file__).parent/"du_lieu_mau"/"mau_bang_hop_nhat.csv")
 
 COT_NGAY = [
     "order_purchase_timestamp",
-    "order_delivered_at",
+    "order_approved_at",
     "order_delivered_carrier_date",
     "order_delivered_customer_date",
     "order_estimated_delivery_date",
@@ -39,7 +39,7 @@ def test_ep_kieu_ngay_va_so(bang_mau: pd.DataFrame) -> None:
     for cot in COT_NGAY:
         assert pd.api.types.is_datetime64_any_dtype(ket_qua[cot])
     assert pd.api.types.is_float_dtype(ket_qua["price"])
-    assert pd.isna(ket_qua.loc[0, "order_delivered_at"])
+    assert pd.isna(ket_qua.loc[0, "order_approved_at"])
     assert pd.isna(ket_qua.loc[0, "price"])
 
 def test_giu_cac_ngay_thieu(bang_mau: pd.DataFrame) -> None:
@@ -85,6 +85,17 @@ def test_thong_ke_lam_sach(bang_mau: pd.DataFrame) -> None:
         "ban_ghi_trung": 2,
         "kieu_sai": 6,
         "danh_muc_chuan_hoa": 5,
+    }
+
+def test_thong_ke_lam_sach_bang_da_sach(bang_mau: pd.DataFrame) -> None:
+    """Bang da sach khi lam sach lai thi ca bon so deu bang 0."""
+    da_sach = lam_sach(bang_mau)
+    ket_qua = thong_ke_lam_sach(da_sach, lam_sach(da_sach))
+    assert ket_qua == {
+        "gia_tri_thieu": 0,
+        "ban_ghi_trung": 0,
+        "kieu_sai": 0,
+        "danh_muc_chuan_hoa": 0,
     }
 
 def test_khong_thay_doi_bang_dau_vao(bang_mau: pd.DataFrame) -> None:
