@@ -1,11 +1,15 @@
 """Tinh doanh thu theo nhom hang va bang, ty trong va tang truong."""
 
+import logging
 from pathlib import Path
 
 import pandas as pd
 
 from .cau_hinh import CauHinh
 from .lop_co_so import DuLieuRongError, ThieuCotError
+
+
+nhat_ky = logging.getLogger(__name__)
 
 
 class PhanTichDoanhThu:
@@ -269,6 +273,14 @@ class PhanTichDoanhThu:
             [cai_dat["nam_co_so"], cai_dat["nam_so_sanh"]],
             cai_dat["thang_bat_dau"],
             cai_dat["thang_ket_thuc"],
+        )
+        nhat_ky.info(
+            "Phan tich: vao %d dong, bo %d don theo trang thai, "
+            "bo %d dong ngoai ky, con %d dong",
+            len(bang),
+            len(bang) - len(bang_hop_le),
+            len(bang_hop_le) - len(bang_ky),
+            len(bang_ky),
         )
         top_nhom = self.xep_hang_nhom_hang(bang_ky, cai_dat["so_nhom_hang_dau"])
         cac_nhom = list(top_nhom[cai_dat["cot_nhom_hang"]])
