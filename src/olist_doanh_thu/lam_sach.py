@@ -65,10 +65,14 @@ class LamSachDonHang:
         cot_bat_buoc = self._lay("cot_bat_buoc")
         cot_thieu = [cot for cot in cot_bat_buoc if cot not in bang.columns]
         if cot_thieu:
-            raise ThieuCotError(f"{cot_thieu}")
+            raise ThieuCotError(
+                f"Bang du lieu thieu cac cot bat buoc: {cot_thieu}"
+            )
         cot_toan_thieu = [cot for cot in cot_bat_buoc if bang[cot].isna().all()]
         if cot_toan_thieu:
-            raise DuLieuRongError(f"{cot_toan_thieu}")
+            raise DuLieuRongError(
+                f"Cac cot bat buoc chi chua gia tri thieu: {cot_toan_thieu}"
+            )
 
     def bo_dong_trung(self, bang: pd.DataFrame) -> pd.DataFrame:
         """Bo cac dong trung khoa, giu dong xuat hien dau tien.
@@ -211,9 +215,12 @@ class LamSachDonHang:
             ).sum()
         )
         cac_cot_ep_kieu = self.cot_ngay + self._lay("cot_so")
-        kieu_sai = sum(truoc[cot].dtype != sau[cot].dtype
-                       for cot in cac_cot_ep_kieu
-                       if cot in truoc.columns and cot in sau.columns)
+        kieu_sai = 0
+        for cot in cac_cot_ep_kieu:
+            if cot not in truoc.columns or cot not in sau.columns:
+                continue
+            if truoc[cot].dtype != sau[cot].dtype:
+                kieu_sai += int(truoc.loc[sau.index, cot].notna().sum())
         return {
             "gia_tri_thieu": gia_tri_thieu,
             "ban_ghi_trung": int(len(truoc) - len(sau)),

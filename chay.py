@@ -26,19 +26,22 @@ nhat_ky = logging.getLogger(__name__)
 
 def doc_tham_so() -> argparse.Namespace:
     """Doc giai doan can chay va duong dan tep cau hinh."""
-    bo_doc = argparse.ArgumentParser(description="Nap, lam sach va phan tich doanh thu Olist.")
+    bo_doc = argparse.ArgumentParser(
+        description="Nap, lam sach va phan tich doanh thu Olist."
+    )
     bo_doc.add_argument(
         "--giai-doan",
         choices=["nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca"],
         required=True,
-        help="Giai doan can chay"
+        help="Giai doan can chay",
     )
     bo_doc.add_argument(
         "--cau-hinh",
         default="cau_hinh.yaml",
-        help="Duong dan tep cau hinh, mac dinh la cau_hinh.yaml."
+        help="Duong dan tep cau hinh, mac dinh la cau_hinh.yaml.",
     )
     return bo_doc.parse_args()
+
 
 def cau_hinh_nhat_ky(cau_hinh: CauHinh) -> None:
     """Ghi chi tiet qua trinh chay vao tep nhat ky."""
@@ -52,63 +55,61 @@ def cau_hinh_nhat_ky(cau_hinh: CauHinh) -> None:
     logging.basicConfig(
         level=cap_do,
         format=muc["dinh_dang"],
-        handlers=[logging.FileHandler(tep, encoding="utf-8")],
+        handlers=[logging.FileHandler(tep, mode="w", encoding="utf-8")],
         force=True,
     )
 
+
 def tep_hop_nhat(cau_hinh: CauHinh) -> Path:
-        """Tra ve duong dan bang hop nhat."""
-        return (
-            cau_hinh.duong_dan("interim")
-            / cau_hinh.muc("tep_trung_gian")["hop_nhat"]
-        )
-    
+    """Tra ve duong dan bang hop nhat."""
+    return cau_hinh.duong_dan("interim") / cau_hinh.muc("tep_trung_gian")["hop_nhat"]
+
+
 def tep_bang_sach(cau_hinh: CauHinh) -> Path:
-        """Tra ve duong dan bang lam sach."""
-        return (
-            cau_hinh.duong_dan("processed")
-            / cau_hinh.muc("tep_trung_gian")["sach"]
-        )
+    """Tra ve duong dan bang lam sach."""
+    return cau_hinh.duong_dan("processed") / cau_hinh.muc("tep_trung_gian")["sach"]
+
 
 def chay_nap(cau_hinh: CauHinh) -> pd.DataFrame:
-     """Nap, hop nhat va luu bang du lieu tho."""
-     bo_hop_nhat = HopNhatDonHang.tu_cau_hinh(
-          cau_hinh, cau_hinh.duong_dan("raw")
-     )
-     bang_tho = bo_hop_nhat.hop_nhat()
-     bo_hop_nhat.luu(bang_tho, tep_hop_nhat(cau_hinh))
-     nhat_ky.info("Nap xong: %d dong", len(bang_tho))
-     print("[xong] nap")
-     return bang_tho
+    """Nap, hop nhat va luu bang du lieu tho."""
+    bo_hop_nhat = HopNhatDonHang.tu_cau_hinh(cau_hinh, cau_hinh.duong_dan("raw"))
+    bang_tho = bo_hop_nhat.hop_nhat()
+    bo_hop_nhat.luu(bang_tho, tep_hop_nhat(cau_hinh))
+    nhat_ky.info("Nap xong: %d dong", len(bang_tho))
+    print("[xong] nap")
+    return bang_tho
+
 
 def doc_bang_hop_nhat(cau_hinh: CauHinh) -> pd.DataFrame:
-     """Doc bang trung gian khi chay rieng giai doan lam sach."""
-     tep = tep_hop_nhat(cau_hinh)
-     try:
-          return pd.read_csv(tep, encoding="utf-8")
-     except (OSError, pd.errors.ParserError, pd.errors.EmptyDataError) as loi:
-          raise LoiDuAn(
-               f"Khong doc duoc bang hop nhat '{tep}': {loi}."
-               "Hay kiem tra tep hoac chay giai doan nap."
-          ) from loi
+    """Doc bang trung gian khi chay rieng giai doan lam sach."""
+    tep = tep_hop_nhat(cau_hinh)
+    try:
+        return pd.read_csv(tep, encoding="utf-8")
+    except (OSError, pd.errors.ParserError, pd.errors.EmptyDataError) as loi:
+        raise LoiDuAn(
+            f"Khong doc duoc bang hop nhat '{tep}': {loi}."
+            "Hay kiem tra tep hoac chay giai doan nap."
+        ) from loi
+
 
 def chay_lam_sach(
-          cau_hinh: CauHinh,
-          bang_tho: pd.DataFrame,
+    cau_hinh: CauHinh,
+    bang_tho: pd.DataFrame,
 ) -> tuple[pd.DataFrame, dict[str, int]]:
-     """Lam sach, thong ke thay doi va luu bang sach."""
-     bo_lam_sach = LamSachDonHang(cau_hinh)
-     bang_sach = bo_lam_sach.lam_sach(bang_tho)
-     thong_ke = bo_lam_sach.thong_ke(bang_tho, bang_sach)
-     bo_lam_sach.luu(bang_sach, tep_bang_sach(cau_hinh))
-     nhat_ky.info("Thong ke lam sach: %s", thong_ke)
-     print("[xong] lam-sach")
-     return bang_sach, thong_ke
+    """Lam sach, thong ke thay doi va luu bang sach."""
+    bo_lam_sach = LamSachDonHang(cau_hinh)
+    bang_sach = bo_lam_sach.lam_sach(bang_tho)
+    thong_ke = bo_lam_sach.thong_ke(bang_tho, bang_sach)
+    bo_lam_sach.luu(bang_sach, tep_bang_sach(cau_hinh))
+    nhat_ky.info("Thong ke lam sach: %s", thong_ke)
+    print("[xong] lam-sach")
+    return bang_sach, thong_ke
+
 
 def chay_phan_tich(
     cau_hinh: CauHinh,
     bang_sach: pd.DataFrame,
-) -> tuple[dict[str,object], list[Path]]:
+) -> tuple[dict[str, object], list[Path]]:
     """Tinh ket qua phan tich va luu ba bang CSV."""
     bo_phan_tich = PhanTichDoanhThu(cau_hinh)
     ket_qua = bo_phan_tich.tra_loi_cau_hoi(bang_sach)
@@ -117,7 +118,11 @@ def chay_phan_tich(
     print("[xong] phan-tich")
     return ket_qua, cac_bang
 
-def chay_bieu_do (cau_hinh: CauHinh, bang_sach: pd.DataFrame,) -> list[Path]:
+
+def chay_bieu_do(
+    cau_hinh: CauHinh,
+    bang_sach: pd.DataFrame,
+) -> list[Path]:
     """Ve va luu bieu do tu bang sach."""
     bo_phan_tich = PhanTichDoanhThu(cau_hinh)
     bo_ve = VeBieuDo(bo_phan_tich)
@@ -125,6 +130,7 @@ def chay_bieu_do (cau_hinh: CauHinh, bang_sach: pd.DataFrame,) -> list[Path]:
     nhat_ky.info("Da luu cac hinh: %s", cac_hinh)
     print("[xong] bieu-do")
     return cac_hinh
+
 
 def ghi_tom_tat(
     cau_hinh: CauHinh,
@@ -146,11 +152,11 @@ def ghi_tom_tat(
         "so_dong_sach": len(bang_sach),
         "thong_ke_lam_sach": thong_ke,
         "ket_qua": ket_qua,
-        "hinh": [str(tep) for tep in cac_hinh],
-        "bang": [str(tep) for tep in cac_bang],
+        "hinh": [tep.relative_to(THU_MUC_GOC).as_posix() for tep in cac_hinh],
+        "bang": [tep.relative_to(THU_MUC_GOC).as_posix() for tep in cac_bang],
         "seed": cau_hinh.seed,
         "phien_ban_python": platform.python_version(),
-        "thoi_gian_chay_giay": round(thoi_gian, 3)
+        "thoi_gian_chay_giay": round(thoi_gian, 3),
     }
     tep = cau_hinh.duong_dan("tom_tat")
     tep.parent.mkdir(parents=True, exist_ok=True)
@@ -158,6 +164,7 @@ def ghi_tom_tat(
         json.dump(tom_tat, luong, ensure_ascii=False, indent=2, allow_nan=False)
     nhat_ky.info("Da ghi tom tat tai %s.", tep)
     return tep
+
 
 def main() -> int:
     """Doc tham so, chay giai doan duoc chon va tra ma ket thuc."""
@@ -187,11 +194,25 @@ def main() -> int:
             cac_hinh = chay_bieu_do(cau_hinh, bang_sach)
             thoi_gian = time.perf_counter() - bat_dau
             ghi_tom_tat(
-                cau_hinh, bang_tho, bang_sach, thong_ke, ket_qua, cac_hinh, cac_bang, thoi_gian
+                cau_hinh,
+                bang_tho,
+                bang_sach,
+                thong_ke,
+                ket_qua,
+                cac_hinh,
+                cac_bang,
+                thoi_gian,
             )
     except (LoiDuAn, OSError, pd.errors.ParserError, pd.errors.EmptyDataError) as loi:
         nhat_ky.error("%s", loi)
-        print(f"[loi] {loi}", file = sys.stderr)
+        print(f"[loi] {loi}", file=sys.stderr)
+        return 1
+    except Exception:  # noqa: BLE001
+        nhat_ky.exception("Loi bat ngo khi chay chuong trinh.")
+        print(
+            "[loi] Da xay ra loi bat ngo.Hay xem file nhat ky de biet chi tiet",
+            file=sys.stderr,
+        )
         return 1
     return 0
 

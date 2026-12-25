@@ -83,7 +83,7 @@ def test_thong_ke_lam_sach(bang_mau: pd.DataFrame) -> None:
     assert thong_ke_lam_sach(bang_mau, ket_qua) == {
         "gia_tri_thieu": 5,
         "ban_ghi_trung": 2,
-        "kieu_sai": 6,
+        "kieu_sai": 140,
         "danh_muc_chuan_hoa": 5,
     }
 
