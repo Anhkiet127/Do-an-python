@@ -8,7 +8,6 @@ import pandas as pd
 from .cau_hinh import CauHinh
 from .lop_co_so import DuLieuRongError, ThieuCotError
 
-
 nhat_ky = logging.getLogger(__name__)
 
 
