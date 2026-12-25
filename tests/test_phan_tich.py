@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 
 import pandas as pd
@@ -359,3 +360,10 @@ def test_luu_cac_bang_bang_rong_khong_tao_tep(phan_tich, bang_tho_xep_hang, tmp_
     with pytest.raises(DuLieuRongError):
         phan_tich.luu_cac_bang(bang_tho_xep_hang.iloc[0:0], thu_muc)
     assert not thu_muc.exists()
+
+
+def test_tinh_ba_bang_ket_qua_ghi_nhat_ky_so_dong(phan_tich, bang_tho_xep_hang, caplog):
+    with caplog.at_level(logging.INFO):
+        phan_tich.tinh_ba_bang_ket_qua(bang_tho_xep_hang)
+    assert "vao 17 dong" in caplog.text
+    assert "con 13 dong" in caplog.text
