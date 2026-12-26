@@ -87,7 +87,7 @@ def doc_bang_hop_nhat(cau_hinh: CauHinh) -> pd.DataFrame:
         return pd.read_csv(tep, encoding="utf-8")
     except (OSError, pd.errors.ParserError, pd.errors.EmptyDataError) as loi:
         raise LoiDuAn(
-            f"Khong doc duoc bang hop nhat '{tep}': {loi}."
+            f"Khong doc duoc bang hop nhat '{tep}': {loi}. "
             "Hay kiem tra tep hoac chay giai doan nap."
         ) from loi
 
@@ -210,7 +210,8 @@ def main() -> int:
     except Exception:  # noqa: BLE001
         nhat_ky.exception("Loi bat ngo khi chay chuong trinh.")
         print(
-            "[loi] Da xay ra loi bat ngo.Hay xem file nhat ky de biet chi tiet",
+            "[loi] Da xay ra loi bat ngo. "
+            "Hay xem file nhat ky de biet chi tiet.",
             file=sys.stderr,
         )
         return 1
