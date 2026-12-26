@@ -198,6 +198,16 @@ def test_top_bang_theo_nhom_thieu_cot(phan_tich, bang_ky_xep_hang):
         phan_tich.top_bang_theo_nhom(bang_thieu, ["toys"], 2)
 
 
+def test_top_bang_theo_nhom_giu_thu_tu_nhom(phan_tich, bang_ky_xep_hang):
+    ket_qua = phan_tich.top_bang_theo_nhom(bang_ky_xep_hang, ["books", "toys"], 2)
+    assert list(ket_qua[COT_NHOM]) == ["books", "books", "toys", "toys"]
+
+
+def test_doi_sang_so_thuc_vo_cung():
+    assert PhanTichDoanhThu.doi_sang_so_thuc(float("inf")) == "khong_xac_dinh"
+    assert PhanTichDoanhThu.doi_sang_so_thuc(float("-inf")) == "khong_xac_dinh"
+
+
 @pytest.fixture
 def bang_hop_le_xep_hang() -> pd.DataFrame:
     """Bang mau xep hang, da bo cac don huy va khong ban duoc."""

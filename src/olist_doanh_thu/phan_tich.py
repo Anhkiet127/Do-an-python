@@ -1,6 +1,7 @@
 """Tinh doanh thu theo nhom hang va bang, ty trong va tang truong."""
 
 import logging
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -177,7 +178,10 @@ class PhanTichDoanhThu:
         theo_bang = self.tong_hop(bang_cac_nhom, [cot_nhom, cot_bang])
         tong_nhom = theo_bang.groupby(cot_nhom)["tong_doanh_thu"].transform("sum")
         theo_bang["ty_trong_phan_tram"] = theo_bang["tong_doanh_thu"] / tong_nhom * 100
-        return theo_bang.groupby(cot_nhom).head(so_bang).reset_index(drop=True)
+        cac_phan = [
+            theo_bang[theo_bang[cot_nhom] == nhom].head(so_bang) for nhom in cac_nhom
+        ]
+        return pd.concat(cac_phan, ignore_index=True)
 
     def tang_truong_theo_nhom(
         self, bang: pd.DataFrame, cac_nhom: list[str]
@@ -238,12 +242,12 @@ class PhanTichDoanhThu:
         """Doi mot gia tri sang so thuc cua Python, hoac chuoi khi khong xac dinh.
 
         Tham so:
-            gia_tri: so can doi, co the la NaN hoac None khi khong tinh duoc.
+            gia_tri: so can doi, co the la NaN, None hoac vo cung khi khong tinh duoc.
 
         Tra ve:
-            So thuc cua Python, hoac chuoi "khong_xac_dinh" khi gia_tri thieu.
+            So thuc cua Python, hoac chuoi "khong_xac_dinh" khi gia_tri thieu hoac vo cung.
         """
-        if pd.isna(gia_tri):
+        if pd.isna(gia_tri) or not math.isfinite(float(gia_tri)):
             return "khong_xac_dinh"
         return float(gia_tri)
 
@@ -274,7 +278,7 @@ class PhanTichDoanhThu:
             cai_dat["thang_ket_thuc"],
         )
         nhat_ky.info(
-            "Phan tich: vao %d dong, bo %d don theo trang thai, "
+            "Phan tich: vao %d dong, bo %d dong theo trang thai, "
             "bo %d dong ngoai ky, con %d dong",
             len(bang),
             len(bang) - len(bang_hop_le),

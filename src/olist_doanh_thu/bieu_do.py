@@ -169,6 +169,7 @@ class VeBieuDo:
         truc.set_xticklabels(tang_truong[cot_nhom])
         truc.set_xlabel("Nhóm hàng")
         truc.set_ylabel(f"Doanh thu ({self.cai_dat['don_vi_tien']})")
+        truc.ticklabel_format(axis="y", style="plain", useOffset=False)
         truc.set_title(f"Doanh thu cùng kỳ và tỷ lệ tăng ({self.mo_ta_ky()})")
         truc.legend()
         hinh.tight_layout()
