@@ -1,5 +1,0 @@
-order_id,order_item_id,product_id,price,shipping_limit_date
-o1,1,p1,100.0,2017-03-15
-o1,2,p2,50.0,2017-03-15
-o2,1,p1,200.0,2017-05-15
-o3,1,p3,300.0,2018-03-15

@@ -116,5 +116,5 @@ class CauHinh:
         if thieu:
             raise CauHinhError(f"Tep cau hinh thieu cac muc: {thieu}.")
         seed = self._du_lieu["seed"]
-        if not isinstance(seed, int):
+        if isinstance(seed, bool) or not isinstance(seed, int):
             raise CauHinhError(f"Gia tri 'seed' phai la so nguyen, nhung dang la {seed!r}.")

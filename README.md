@@ -31,7 +31,7 @@ Bộ dữ liệu: Brazilian E-Commerce Public Dataset by Olist, đăng trên Kag
 
 Các bảng được ghép bằng left merge, bắt đầu từ bảng chi tiết đơn: `order_id` nối với bảng đơn hàng, `customer_id` nối với bảng khách hàng, `product_id` nối với bảng sản phẩm, `product_category_name` nối với bảng dịch. Bỏ một trong hai nguồn thì không trả lời được câu hỏi: thiếu nguồn 2 thì không biết hàng thuộc nhóm nào. Số dòng sau khi ghép kỳ vọng bằng số dòng của bảng chi tiết đơn (112.650) và được kiểm tra bằng mã.
 
-Dữ liệu thô không nằm trong kho GitHub. Tải các tệp CSV về và đặt vào `data/raw/`, không mở bằng Excel rồi lưu lại.
+5 tệp dữ liệu thô CSV nêu trên đã nằm sẵn trong thư mục `data/raw/` của kho GitHub (không mở bằng Excel rồi lưu lại để tránh làm thay đổi định dạng).
 
 ## Cach chay
 
@@ -43,10 +43,9 @@ cd Do-an-python
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-New-Item -ItemType Directory -Force -Path data/raw, data/external, data/interim, data/processed, ket_qua/hinh, ket_qua/bang
 ```
 
-Tải dữ liệu từ địa chỉ Kaggle ở mục Nguon du lieu, giải nén 5 tệp CSV nêu trên vào `data/raw/`. Sau đó chạy toàn bộ chương trình bằng một lệnh, không cần kết nối mạng:
+5 tệp dữ liệu thô đã nằm sẵn trong `data/raw/`, nên sau khi cài thư viện có thể chạy thẳng toàn bộ chương trình bằng một lệnh, không cần kết nối mạng:
 
 ```
 python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
@@ -101,7 +100,7 @@ Do-an-python/
     `-- tu_dien_du_lieu.md
 ```
 
-Thư mục `data/` và `ket_qua/` không nằm trên GitHub, mỗi người tạo trên máy và do mã sinh ra.
+5 tệp dữ liệu thô đã nằm sẵn trong `data/raw/` trên GitHub; các thư mục dữ liệu trung gian/đầu ra (`data/interim/`, `data/processed/`) và `ket_qua/` được sinh ra khi chạy chương trình.
 
 ## Danh sach lop
 
@@ -119,17 +118,34 @@ Thư mục `data/` và `ket_qua/` không nằm trên GitHub, mỗi người tạ
 
 ## Quyet dinh lam sach du lieu
 
+Thống kê làm sạch trên bảng hợp nhất 112.650 dòng (khớp khoá `thong_ke_lam_sach` trong `ket_qua/tom_tat.json`):
+
+- `gia_tri_thieu`: **1.627** dòng thiếu nhóm hàng được gán nhãn `unknown` (tương ứng 610 sản phẩm thiếu nhóm hàng ở bảng sản phẩm; các cột ngày trống ở bảng đơn hàng được giữ nguyên).
+- `ban_ghi_trung`: **0** dòng trùng bị loại bỏ.
+- `kieu_sai`: **672.237** ô được ép sang đúng kiểu dữ liệu (chuyển các cột ngày từ chuỗi sang `datetime` và ép kiểu cột số).
+- `danh_muc_chuan_hoa`: **823** dòng được chuẩn hoá tên danh mục.
+
 | Khuyết tật | Cách xử lý | Lý do |
 |---|---|---|
 | Giá trị thiếu ở các cột ngày của bảng đơn hàng (160 ngày duyệt, 1.783 ngày giao cho đơn vị vận chuyển, 2.965 ngày giao cho khách) | Giữ nguyên ô trống | Đơn huỷ hoặc chưa giao thì không có ngày giao, điền giá trị giả sẽ làm sai thời gian |
-| Sản phẩm thiếu nhóm hàng (610 sản phẩm, 1,9%) | Gán nhãn `unknown`, loại khỏi xếp hạng nhóm hàng | Doanh thu vẫn nằm trong tổng, nhưng `unknown` không phải một nhóm hàng thật |
-| Cột ngày đọc vào dạng chuỗi | Ép sang kiểu thời gian theo danh sách `cot_ngay` trong `cau_hinh.yaml` | Cần so sánh theo tháng và năm |
-| Tên danh mục sai chính tả hoặc thiếu bản dịch | Sửa theo `chuan_hoa_danh_muc` trong `cau_hinh.yaml`, dùng tên gốc khi thiếu bản dịch | Tránh làm mất doanh thu của nhóm hàng chỉ vì thiếu bản dịch |
-| Bản ghi trùng | Bỏ dòng trùng theo khoá `order_id` và `order_item_id` | Khảo sát chưa thấy dòng trùng hoàn toàn trong 5 bảng, vẫn xử lý để chạy đúng trên dữ liệu khác |
+| Sản phẩm thiếu nhóm hàng (610 sản phẩm, 1,9%; tương ứng 1.627 dòng khi ghép) | Gán nhãn `unknown`, loại khỏi xếp hạng nhóm hàng | Doanh thu vẫn nằm trong tổng, nhưng `unknown` không phải một nhóm hàng thật |
+| Cột ngày đọc vào dạng chuỗi và cột số (672.237 ô được ép kiểu) | Ép sang kiểu thời gian theo `cot_ngay` và kiểu số theo `cot_so` trong `cau_hinh.yaml` | Cần so sánh theo tháng, năm và tính tổng doanh thu chính xác |
+| Tên danh mục sai chính tả hoặc thiếu bản dịch (823 dòng được chuẩn hoá) | Sửa theo `chuan_hoa_danh_muc` trong `cau_hinh.yaml`, dùng tên gốc khi thiếu bản dịch | Tránh làm mất doanh thu của nhóm hàng chỉ vì thiếu bản dịch |
+| Bản ghi trùng (0 dòng trùng) | Bỏ dòng trùng theo khoá `order_id` và `order_item_id` | Khảo sát chưa thấy dòng trùng hoàn toàn trong 5 bảng, vẫn xử lý để chạy đúng trên dữ liệu khác |
 
 ## Ket qua chinh
 
-Các con số trả lời câu hỏi phân tích nằm trong `ket_qua/tom_tat.json`, khoá `ket_qua`. Mục này được cập nhật sau khi chạy xong toàn bộ chương trình, và phải trùng với báo cáo và trình chiếu.
+Kết quả từ `ket_qua/tom_tat.json` (khoá `ket_qua`) cho kỳ tháng 1–8 của hai năm 2017 và 2018:
+
+| Hạng | Nhóm hàng | Doanh thu (BRL) | Tăng trưởng 2017→2018 | Bang #1 | Bang #2 | Bang #3 |
+|---:|---|---:|---:|---|---|---|
+| 1 | `health_beauty` | 1.017.460,76 | +211,17% | SP (36,94%) | MG (12,77%) | RJ (11,32%) |
+| 2 | `watches_gifts` | 914.590,39 | +243,36% | SP (35,82%) | RJ (15,19%) | MG (9,84%) |
+| 3 | `bed_bath_table` | 797.135,37 | +107,04% | SP (47,55%) | RJ (12,88%) | MG (12,46%) |
+| 4 | `sports_leisure` | 754.778,93 | +136,06% | SP (39,41%) | RJ (12,15%) | MG (11,66%) |
+| 5 | `computers_accessories` | 722.070,77 | +128,75% | SP (39,65%) | RJ (12,76%) | MG (11,64%) |
+
+Ở cả 5 nhóm hàng dẫn đầu, **SP** là bang đóng góp doanh thu lớn nhất (chiếm 35,82%–47,55%), theo sau là **RJ** và **MG**; doanh thu cả 5 nhóm đều tăng mạnh trong cùng kỳ 2018 so với 2017 (từ +107,04% đến +243,36%). Chi tiết số liệu thô lưu tại `ket_qua/tom_tat.json`, các bảng `ket_qua/bang/` và biểu đồ `ket_qua/hinh/`.
 
 ## Moi truong
 
