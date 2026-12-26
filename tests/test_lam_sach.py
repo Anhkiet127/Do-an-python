@@ -22,7 +22,7 @@ def bang_mau() -> pd.DataFrame:
     """Doc bang hop nhat mau."""
     return pd.read_csv(DUONG_DAN_MAU, encoding="utf-8")
 
-def test_bo_dung_hai_ban_ghi_trung(bang_mau: pd.DataFrame) -> None:
+def test_lam_sach_bo_dung_hai_ban_ghi_trung(bang_mau: pd.DataFrame) -> None:
     """Bo dong trung theo order_id va order_item_id, giu chi so goc."""
     ket_qua = lam_sach(bang_mau)
     assert len(bang_mau) == 26
@@ -30,7 +30,7 @@ def test_bo_dung_hai_ban_ghi_trung(bang_mau: pd.DataFrame) -> None:
     assert ket_qua.index.tolist() == list(range(24))
     assert not ket_qua.duplicated(subset=["order_id", "order_item_id"]).any()
 
-def test_ep_kieu_ngay_va_so(bang_mau: pd.DataFrame) -> None:
+def test_lam_sach_ep_kieu_ngay_va_so(bang_mau: pd.DataFrame) -> None:
     """Ep kieu ngay va so, khong hop le tro thanh gia tri thieu."""
     bang_mau["price"] = bang_mau["price"].astype("object")
     bang_mau.loc[0, "order_approved_at"] = "khong-phai-ngay"
@@ -42,7 +42,7 @@ def test_ep_kieu_ngay_va_so(bang_mau: pd.DataFrame) -> None:
     assert pd.isna(ket_qua.loc[0, "order_approved_at"])
     assert pd.isna(ket_qua.loc[0, "price"])
 
-def test_giu_cac_ngay_thieu(bang_mau: pd.DataFrame) -> None:
+def test_lam_sach_giu_cac_ngay_thieu(bang_mau: pd.DataFrame) -> None:
     """Ngay thieu trong du lieu mau van la NaT sau ep kieu."""
     ket_qua = lam_sach(bang_mau)
     assert pd.isna(ket_qua.loc[8, "order_approved_at"])
@@ -50,7 +50,7 @@ def test_giu_cac_ngay_thieu(bang_mau: pd.DataFrame) -> None:
     assert pd.isna(ket_qua.loc[12, "order_delivered_customer_date"])
     assert pd.isna(ket_qua.loc[13, "order_delivered_customer_date"])
 
-def test_dien_nhom_hang_va_chuan_hoa(bang_mau: pd.DataFrame) -> None:
+def test_lam_sach_dien_nhom_hang_va_chuan_hoa(bang_mau: pd.DataFrame) -> None:
     """Dien nhom hang thieu va sua ten theo cau hinh."""
     ket_qua = lam_sach(bang_mau)
     nhom_theo_ma_don = ket_qua.set_index("order_id")["product_category_name_english"]
@@ -77,7 +77,7 @@ def test_dien_nhom_hang_va_chuan_hoa(bang_mau: pd.DataFrame) -> None:
     for ma_don, nhom in nhom_mong_doi.items():
         assert nhom_theo_ma_don.loc[ma_don] == nhom
 
-def test_thong_ke_lam_sach(bang_mau: pd.DataFrame) -> None:
+def test_lam_sach_thong_ke_lam_sach(bang_mau: pd.DataFrame) -> None:
     """Thong ke dung bon muc thay doi co trong du lieu mau."""
     ket_qua = lam_sach(bang_mau)
     assert thong_ke_lam_sach(bang_mau, ket_qua) == {
@@ -87,7 +87,7 @@ def test_thong_ke_lam_sach(bang_mau: pd.DataFrame) -> None:
         "danh_muc_chuan_hoa": 5,
     }
 
-def test_thong_ke_lam_sach_bang_da_sach(bang_mau: pd.DataFrame) -> None:
+def test_lam_sach_thong_ke_lam_sach_bang_da_sach(bang_mau: pd.DataFrame) -> None:
     """Bang da sach khi lam sach lai thi ca bon so deu bang 0."""
     da_sach = lam_sach(bang_mau)
     ket_qua = thong_ke_lam_sach(da_sach, lam_sach(da_sach))
@@ -98,24 +98,24 @@ def test_thong_ke_lam_sach_bang_da_sach(bang_mau: pd.DataFrame) -> None:
         "danh_muc_chuan_hoa": 0,
     }
 
-def test_khong_thay_doi_bang_dau_vao(bang_mau: pd.DataFrame) -> None:
+def test_lam_sach_khong_thay_doi_bang_dau_vao(bang_mau: pd.DataFrame) -> None:
     """Ham lam sach tra ve bang moi, khong sua bang dau vao."""
     ban_sao = bang_mau.copy(deep=True)
     lam_sach(bang_mau)
     pd.testing.assert_frame_equal(bang_mau, ban_sao)
 
-def test_bao_loi_khi_bang_rong(bang_mau: pd.DataFrame) -> None:
+def test_lam_sach_bao_loi_khi_bang_rong(bang_mau: pd.DataFrame) -> None:
     """Bang khong co dong nao phat sinh DuLieuRongError."""
     with pytest.raises(DuLieuRongError):
         lam_sach(bang_mau.iloc[0:0])
 
-def test_bao_loi_thieu_cot_bat_buoc(bang_mau: pd.DataFrame) -> None:
+def test_lam_sach_bao_loi_thieu_cot_bat_buoc(bang_mau: pd.DataFrame) -> None:
     """Bang thieu cot order_id phat sinh ThieuCotError."""
     bang_thieu_cot = bang_mau.drop(columns=["order_id"])
     with pytest.raises(ThieuCotError, match="order_id"):
         lam_sach(bang_thieu_cot)
 
-def test_bao_loi_khi_cot_bat_buoc_toan_gia_tri_thieu(bang_mau: pd.DataFrame) -> None:
+def test_lam_sach_bao_loi_khi_cot_bat_buoc_toan_gia_tri_thieu(bang_mau: pd.DataFrame) -> None:
     """Cot price toan gia tri thieu phai phat sinh DuLieuRongError."""
     bang_mau["price"] = float("nan")
     with pytest.raises(DuLieuRongError, match="price"):

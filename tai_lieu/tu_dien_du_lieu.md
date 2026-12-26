@@ -35,7 +35,7 @@ Cột "Kiểu" ghi **kiểu lúc nạp → kiểu sau `lam_sach`**; một kiểu
 | Cột | Ý nghĩa | Đơn vị | Kiểu | Miền giá trị | Thiếu | Xử lý trong `lam_sach` |
 |---|---|---|---|---|---|---|
 | `customer_id` | Mã khách **theo từng đơn** (mỗi đơn một mã) | — | chuỗi | 98666 giá trị khác nhau | 0 | Khoá nối với `customers`; giữ nguyên |
-| `order_status` | Trạng thái đơn hàng | — | chuỗi | 7 giá trị, xem mục 4.1 | 0 | **Không lọc** ở `lam_sach`; `phan_tich` loại `canceled`, `unavailable` |
+| `order_status` | Trạng thái đơn hàng | — | chuỗi | 7 giá trị, xem mục 3.1 | 0 | **Không lọc** ở `lam_sach`; `phan_tich` loại `canceled`, `unavailable` |
 | `order_purchase_timestamp` | Thời điểm khách đặt hàng; cột ngày dùng để chọn kỳ so sánh | ngày giờ | chuỗi → `datetime64` | 2016-09-04 21:15:19 đến 2018-09-03 09:06:57 | 0 | Ép sang datetime (tính vào `kieu_sai`) |
 | `order_approved_at` | Thời điểm thanh toán được duyệt | ngày giờ | chuỗi → `datetime64` | 2016-09-15 12:16:38 đến 2018-09-03 17:40:06 | 15 | Ép sang datetime; ô thiếu thành `NaT`, **không điền** |
 | `order_delivered_carrier_date` | Thời điểm đơn được giao cho đơn vị vận chuyển | ngày giờ | chuỗi → `datetime64` | 2016-10-08 10:34:01 đến 2018-09-11 19:48:28 | 1194 | Ép sang datetime; ô thiếu thành `NaT`, không điền |
@@ -49,9 +49,9 @@ Cột "Kiểu" ghi **kiểu lúc nạp → kiểu sau `lam_sach`**; một kiểu
 | `customer_unique_id` | Mã định danh khách hàng thật; một khách có thể có nhiều `customer_id` | — | chuỗi | 95420 giá trị khác nhau | 0 | Giữ nguyên. Lặp lại là bình thường, **không** dùng để khử trùng |
 | `customer_zip_code_prefix` | 5 chữ số đầu của mã bưu chính | — | `int64` | 1003 đến 99990; lưu dạng số nên mất số 0 đầu (27276 dòng nhỏ hơn 10000) | 0 | Giữ nguyên; không dùng trong câu hỏi |
 | `customer_city` | Tên thành phố của khách, chữ thường, không dấu | — | chuỗi | 4110 giá trị khác nhau | 0 | Giữ nguyên |
-| `customer_state` | Bang của khách (mã 2 chữ cái in hoa); là "bang" trong câu hỏi (quyết định #2) | — | chuỗi | 27 giá trị, xem mục 4.2 | 0 | Giữ nguyên |
+| `customer_state` | Bang của khách (mã 2 chữ cái in hoa); là "bang" trong câu hỏi (quyết định #2) | — | chuỗi | 27 giá trị, xem mục 3.2 | 0 | Giữ nguyên |
 
-### 2.4 Từ `products` (9 cột, trong đó `product_id` đã có ở 3.1)
+### 2.4 Từ `products` (9 cột, trong đó `product_id` đã có ở 2.1)
 
 | Cột | Ý nghĩa | Đơn vị | Kiểu | Miền giá trị | Thiếu | Xử lý trong `lam_sach` |
 |---|---|---|---|---|---|---|
@@ -68,7 +68,7 @@ Cột "Kiểu" ghi **kiểu lúc nạp → kiểu sau `lam_sach`**; một kiểu
 
 | Cột | Ý nghĩa | Đơn vị | Kiểu | Miền giá trị | Thiếu | Xử lý trong `lam_sach` |
 |---|---|---|---|---|---|---|
-| `product_category_name_english` | Tên nhóm hàng bằng tiếng Anh; **cột nhóm hàng mà `phan_tich` đọc** | — | chuỗi | 71 giá trị khác nhau, trong đó 4 tên sai chính tả (mục 4.3) | 1627 (1603 thiếu nhóm hàng + 24 thiếu bản dịch) | Sửa 4 tên sai (tính vào `danh_muc_chuan_hoa`); điền `unknown` khi thiếu nhóm hàng và điền tên gốc khi thiếu bản dịch (cả hai tính vào `gia_tri_thieu`). Sau làm sạch: **0 ô thiếu** |
+| `product_category_name_english` | Tên nhóm hàng bằng tiếng Anh; **cột nhóm hàng mà `phan_tich` đọc** | — | chuỗi | 71 giá trị khác nhau, trong đó 4 tên sai chính tả (mục 3.3) | 1627 (1603 thiếu nhóm hàng + 24 thiếu bản dịch) | Sửa 4 tên sai (tính vào `danh_muc_chuan_hoa`); điền `unknown` khi thiếu nhóm hàng và điền tên gốc khi thiếu bản dịch (cả hai tính vào `gia_tri_thieu`). Sau làm sạch: **0 ô thiếu** |
 
 ## 3. Giá trị của các cột phân loại
 

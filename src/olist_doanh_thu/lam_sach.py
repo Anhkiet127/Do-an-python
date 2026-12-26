@@ -1,3 +1,5 @@
+"""Lam sach bang hop nhat va thong ke cac thay doi."""
+
 import logging
 from pathlib import Path
 from typing import Any
@@ -137,7 +139,7 @@ class LamSachDonHang:
         kq = bang.copy()
         chuan_hoa = self._lay("chuan_hoa_danh_muc")
         kq[cot] = kq[cot].replace(chuan_hoa)
-        so_dong_sua = int((bang[cot] != kq[cot]).sum())
+        so_dong_sua = int((bang[cot].notna() & kq[cot].notna() & bang[cot].ne(kq[cot])).sum())
         nhat_ky.info(f"Sua ten danh muc: {so_dong_sua} dong")
         return kq
         
