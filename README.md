@@ -2,7 +2,7 @@
 
 Đồ án cuối kỳ MTH10605 — Python cho Khoa học Dữ liệu, nhóm 20.
 
-## Câu hỏi phân tích
+## Cau hoi phan tich
 
 Trong năm nhóm hàng có doanh thu cao nhất, ba bang nào đóng góp nhiều nhất cho mỗi nhóm và chiếm bao nhiêu phần trăm doanh thu của nhóm đó, và doanh thu của từng nhóm tăng bao nhiêu phần trăm giữa cùng kỳ năm 2017 và 2018?
 
@@ -15,7 +15,7 @@ Các định nghĩa dùng trong toàn bộ chương trình:
 - Xếp hạng lấy 5 nhóm hàng và 3 bang đầu theo doanh thu của kỳ tháng 1 đến 8 gộp hai năm. Tỷ trọng của một bang bằng doanh thu của bang đó chia doanh thu của nhóm hàng trong cùng kỳ. Phần trăm tăng bằng doanh thu 2018 trừ doanh thu 2017, chia doanh thu 2017, nhân 100.
 - Sản phẩm thiếu nhóm hàng mang nhãn `unknown`, được giữ trong dữ liệu nhưng không tham gia xếp hạng nhóm hàng.
 
-## Nguồn dữ liệu
+## Nguon du lieu
 
 Bộ dữ liệu: Brazilian E-Commerce Public Dataset by Olist, đăng trên Kaggle tại https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce. Giấy phép: CC BY-NC-SA 4.0, ghi theo trang Kaggle của bộ dữ liệu. Mục đích sử dụng: học tập.
 
@@ -33,7 +33,7 @@ Các bảng được ghép bằng left merge, bắt đầu từ bảng chi tiế
 
 5 tệp dữ liệu thô CSV nêu trên đã nằm sẵn trong thư mục `data/raw/` của kho GitHub (không mở bằng Excel rồi lưu lại để tránh làm thay đổi định dạng).
 
-## Cách chạy
+## Cach chay
 
 Yêu cầu Python từ 3.11 trở lên. Lệnh dưới đây dành cho PowerShell trên Windows.
 
@@ -57,7 +57,7 @@ Chạy từng giai đoạn bằng `--giai-doan` với một trong các giá tr�
 pytest -q
 ```
 
-## Cấu trúc thư mục
+## Cau truc thu muc
 
 ```
 Do-an-python/
@@ -102,7 +102,7 @@ Do-an-python/
 
 5 tệp dữ liệu thô đã nằm sẵn trong `data/raw/` trên GitHub; các thư mục dữ liệu trung gian/đầu ra (`data/interim/`, `data/processed/`) và `ket_qua/` được sinh ra khi chạy chương trình.
 
-## Danh sách lớp
+## Danh sach lop
 
 | Lớp | Tệp | Trách nhiệm |
 |---|---|---|
@@ -116,7 +116,7 @@ Do-an-python/
 | `PhanTichDoanhThu` | `phan_tich.py` | Tính doanh thu theo nhóm hàng và bang, tỷ trọng và tăng trưởng. |
 | `VeBieuDo` | `bieu_do.py` | Dựng và lưu các biểu đồ kết quả. |
 
-## Quyết định làm sạch dữ liệu
+## Quyet dinh lam sach du lieu
 
 Thống kê làm sạch trên bảng hợp nhất 112.650 dòng (khớp khoá `thong_ke_lam_sach` trong `ket_qua/tom_tat.json`):
 
@@ -133,7 +133,7 @@ Thống kê làm sạch trên bảng hợp nhất 112.650 dòng (khớp khoá `t
 | Tên danh mục sai chính tả hoặc thiếu bản dịch (823 dòng được chuẩn hoá) | Sửa theo `chuan_hoa_danh_muc` trong `cau_hinh.yaml`, dùng tên gốc khi thiếu bản dịch | Tránh làm mất doanh thu của nhóm hàng chỉ vì thiếu bản dịch |
 | Bản ghi trùng (0 dòng trùng) | Bỏ dòng trùng theo khoá `order_id` và `order_item_id` | Khảo sát chưa thấy dòng trùng hoàn toàn trong 5 bảng, vẫn xử lý để chạy đúng trên dữ liệu khác |
 
-## Kết quả chính
+## Ket qua chinh
 
 Kết quả từ `ket_qua/tom_tat.json` (khoá `ket_qua`) cho kỳ tháng 1–8 của hai năm 2017 và 2018:
 
@@ -147,6 +147,6 @@ Kết quả từ `ket_qua/tom_tat.json` (khoá `ket_qua`) cho kỳ tháng 1–8 
 
 Ở cả 5 nhóm hàng dẫn đầu, **SP** là bang đóng góp doanh thu lớn nhất (chiếm 35,82%–47,55%), theo sau là **RJ** và **MG**; doanh thu cả 5 nhóm đều tăng mạnh trong cùng kỳ 2018 so với 2017 (từ +107,04% đến +243,36%). Chi tiết số liệu thô lưu tại `ket_qua/tom_tat.json`, các bảng `ket_qua/bang/` và biểu đồ `ket_qua/hinh/`.
 
-## Môi trường
+## Moi truong
 
 Python 3.12.10 trên Windows. Yêu cầu tối thiểu Python 3.11. Phiên bản thư viện được ghim trong `requirements.txt`.
